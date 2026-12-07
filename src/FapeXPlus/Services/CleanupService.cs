@@ -166,7 +166,7 @@ namespace FapeXPlus.Services
 
         private static long MeasurePath(string path, string pattern)
         {
-            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            if (!IsSafeCleanupPath(path) || !Directory.Exists(path))
             {
                 return 0;
             }
@@ -189,7 +189,7 @@ namespace FapeXPlus.Services
 
         private static void CleanPath(string path, string pattern, CleanupResult result, CancellationToken token)
         {
-            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+            if (!IsSafeCleanupPath(path) || !Directory.Exists(path))
             {
                 return;
             }
@@ -283,6 +283,70 @@ namespace FapeXPlus.Services
                     stack.Push(dir);
                 }
             }
+        }
+
+        /// <summary>
+        /// Hard guard: cleanup may only touch the explicitly supported cache
+        /// directories. This prevents an empty environment path from turning
+        /// into a relative path and deleting unrelated files.
+        /// </summary>
+        private static bool IsSafeCleanupPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path))
+            {
+                return false;
+            }
+
+            try
+            {
+                string full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string root = Path.GetPathRoot(full);
+                if (string.IsNullOrWhiteSpace(root))
+                {
+                    return false;
+                }
+
+                string normalizedRoot = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                if (string.Equals(full, normalizedRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+                string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                string programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+                string[] allowed =
+                {
+                    Path.GetTempPath(),
+                    string.IsNullOrWhiteSpace(windows) ? null : Path.Combine(windows, "Temp"),
+                    string.IsNullOrWhiteSpace(windows) ? null : Path.Combine(windows, "Prefetch"),
+                    string.IsNullOrWhiteSpace(local) ? null : Path.Combine(local, "Microsoft", "Windows", "Explorer"),
+                    string.IsNullOrWhiteSpace(local) ? null : Path.Combine(local, "D3DSCache"),
+                    string.IsNullOrWhiteSpace(programData) ? null : Path.Combine(programData, "Microsoft", "Windows", "WER", "ReportQueue"),
+                    string.IsNullOrWhiteSpace(programData) ? null : Path.Combine(programData, "Microsoft", "Windows", "WER", "ReportArchive")
+                };
+
+                foreach (string candidate in allowed)
+                {
+                    if (string.IsNullOrWhiteSpace(candidate) || !Path.IsPathRooted(candidate))
+                    {
+                        continue;
+                    }
+
+                    string allowedFull = Path.GetFullPath(candidate)
+                        .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    if (string.Equals(full, allowedFull, StringComparison.OrdinalIgnoreCase) ||
+                        full.StartsWith(allowedFull + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+            }
+
+            return false;
         }
 
         private static long MeasureRecycleBin()

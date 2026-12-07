@@ -13,6 +13,7 @@ namespace FapeXPlus.Services
     {
         private readonly BackupStore _store;
         private readonly TweakCatalog _catalog;
+        private int _activeOperations;
 
         public TweakEngine(BackupStore store, TweakCatalog catalog)
         {
@@ -25,6 +26,11 @@ namespace FapeXPlus.Services
         public BackupStore Backups
         {
             get { return _store; }
+        }
+
+        public bool IsBusy
+        {
+            get { return Volatile.Read(ref _activeOperations) > 0; }
         }
 
         public bool IsApplied(Tweak tweak)
@@ -65,6 +71,19 @@ namespace FapeXPlus.Services
         }
 
         public ApplyResult Apply(Tweak tweak)
+        {
+            Interlocked.Increment(ref _activeOperations);
+            try
+            {
+                return ApplyCore(tweak);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _activeOperations);
+            }
+        }
+
+        private ApplyResult ApplyCore(Tweak tweak)
         {
             if (tweak == null)
             {
@@ -144,6 +163,19 @@ namespace FapeXPlus.Services
         }
 
         public ApplyResult Revert(Tweak tweak)
+        {
+            Interlocked.Increment(ref _activeOperations);
+            try
+            {
+                return RevertCore(tweak);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _activeOperations);
+            }
+        }
+
+        private ApplyResult RevertCore(Tweak tweak)
         {
             if (tweak == null)
             {

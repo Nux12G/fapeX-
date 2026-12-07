@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace FapeXPlus.Core
@@ -58,13 +59,15 @@ namespace FapeXPlus.Core
         public static string ResolveRoot()
         {
             string appDir = AppDomain.CurrentDomain.BaseDirectory;
-            string[] candidates = new string[]
+            List<string> candidates = new List<string>();
+            if (IsSafePortableDirectory(appDir))
             {
-                Path.Combine(appDir, "FapeXData"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductName),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ProductName),
-                Path.Combine(Path.GetTempPath(), ProductName)
-            };
+                candidates.Add(Path.Combine(appDir, "FapeXData"));
+            }
+
+            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductName));
+            candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ProductName));
+            candidates.Add(Path.Combine(Path.GetTempPath(), ProductName));
 
             foreach (string candidate in candidates)
             {
@@ -82,6 +85,50 @@ namespace FapeXPlus.Core
             }
 
             return Path.Combine(Path.GetTempPath(), ProductName);
+        }
+
+        private static bool IsSafePortableDirectory(string appDir)
+        {
+            try
+            {
+                string full = Path.GetFullPath(appDir)
+                    .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string root = Path.GetPathRoot(full);
+                if (string.IsNullOrWhiteSpace(root) ||
+                    string.Equals(full, root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar),
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                string[] blocked =
+                {
+                    Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                    Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)
+                };
+                foreach (string block in blocked)
+                {
+                    if (string.IsNullOrWhiteSpace(block))
+                    {
+                        continue;
+                    }
+
+                    string normalized = Path.GetFullPath(block)
+                        .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    if (string.Equals(full, normalized, StringComparison.OrdinalIgnoreCase) ||
+                        full.StartsWith(normalized + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public static void EnsureCreated()

@@ -58,10 +58,23 @@
                                    Foreground="{DynamicResource GreenBrush}" Margin="6,0,0,0" />
                     </StackPanel>
                 </Border>
-                <Button x:Name="MinButton" Style="{DynamicResource WindowButton}" Content="&#xE921;" ToolTip="最小化" />
-                <Button x:Name="MaxButton" Style="{DynamicResource WindowButton}" Content="&#xE922;" ToolTip="最大化" />
-                <Button x:Name="CloseButton" Style="{DynamicResource WindowCloseButton}" Content="&#xE8BB;"
-                        ToolTip="关闭" />
+                <Button x:Name="MinButton" Style="{DynamicResource WindowButton}" ToolTip="最小化">
+                    <Path Data="M 0,1 L 10,1" Width="10" Height="2" Stretch="None"
+                          Stroke="{DynamicResource TextSecondaryBrush}"
+                          StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          SnapsToDevicePixels="True" />
+                </Button>
+                <Button x:Name="MaxButton" Style="{DynamicResource WindowButton}" ToolTip="最大化">
+                    <Path Data="M 0.6,0.6 L 9.4,0.6 9.4,9.4 0.6,9.4 Z" Width="10" Height="10" Stretch="None"
+                          Stroke="{DynamicResource TextSecondaryBrush}"
+                          StrokeThickness="1.1" SnapsToDevicePixels="True" />
+                </Button>
+                <Button x:Name="CloseButton" Style="{DynamicResource WindowCloseButton}" ToolTip="关闭">
+                    <Path Data="M 0.6,0.6 L 9.4,9.4 M 9.4,0.6 L 0.6,9.4" Width="10" Height="10" Stretch="None"
+                          Stroke="{DynamicResource TextSecondaryBrush}"
+                          StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          SnapsToDevicePixels="True" />
+                </Button>
             </StackPanel>
             <Border Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom"
                     Background="{DynamicResource TitleGlowGradient}" Opacity="0.7" />

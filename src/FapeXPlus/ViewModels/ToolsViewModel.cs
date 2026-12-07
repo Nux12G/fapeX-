@@ -211,6 +211,18 @@ namespace FapeXPlus.ViewModels
 
         private async Task ToggleContextMenuAsync()
         {
+            if (!_contextMenuInstalled)
+            {
+                bool accepted = await App.Instance.ConfirmAsync("安装右键工具",
+                    "会为文件和文件夹添加“以管理员身份运行”“取得所有权”“FapeX 内存整理”三个右键菜单。\n\n" +
+                    "“取得所有权”会递归修改目标文件/文件夹的 ACL，仅在你明确需要接管某个文件时使用。",
+                    "安装右键菜单");
+                if (!accepted)
+                {
+                    return;
+                }
+            }
+
             IsBusy = true;
             try
             {

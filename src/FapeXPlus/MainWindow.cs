@@ -277,8 +277,24 @@ namespace FapeXPlus
         {
             Button max = (Button)_shell.FindName("MaxButton");
             if (max == null) return;
-            max.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+            max.Content = CreateMaximizeGlyph(WindowState == WindowState.Maximized);
             max.ToolTip = WindowState == WindowState.Maximized ? "还原" : "最大化";
+        }
+
+        private static Path CreateMaximizeGlyph(bool restore)
+        {
+            string data = restore
+                ? "M 0.6,2.8 L 7.2,2.8 7.2,9.4 0.6,9.4 Z M 2.8,0.6 L 9.4,0.6 9.4,7.2"
+                : "M 0.6,0.6 L 9.4,0.6 9.4,9.4 0.6,9.4 Z";
+            Path path = new Path();
+            path.Data = Geometry.Parse(data);
+            path.Width = 10;
+            path.Height = 10;
+            path.Stretch = Stretch.None;
+            path.StrokeThickness = 1.1;
+            path.SnapsToDevicePixels = true;
+            path.Stroke = Application.Current.Resources["TextSecondaryBrush"] as Brush;
+            return path;
         }
 
         private void ApplyWindowSettings()
@@ -646,6 +662,15 @@ namespace FapeXPlus
 
         private void OnClosing(object sender, System.ComponentModel.CancelEventArgs e)
         {
+            if (App.Instance.Engine.IsBusy || App.Instance.Ui.IsBusy)
+            {
+                e.Cancel = true;
+                App.Instance.ShowToast("请稍候",
+                    "正在应用或撤销系统更改，完成后再关闭窗口，避免留下半完成状态。",
+                    ToastKind.Warning);
+                return;
+            }
+
             _timer.Stop();
             CloseDialog(false);
             AppSettings settings = App.Instance.SettingsService.Settings;

@@ -62,6 +62,8 @@ namespace FapeXPlus.UI
             get { return _toasts; }
         }
 
+        public bool IsBusy { get; private set; }
+
         public event Func<ConfirmRequest, Task<bool>> ConfirmRequested;
         public event Action<BusyState> BusyChanged;
 
@@ -127,6 +129,7 @@ namespace FapeXPlus.UI
 
         public void BeginBusy(string title, string text)
         {
+            IsBusy = true;
             SetBusy(new BusyState { Visible = true, Title = title, Text = text, Progress = 0, IsIndeterminate = true });
         }
 
@@ -144,6 +147,7 @@ namespace FapeXPlus.UI
 
         public void EndBusy()
         {
+            IsBusy = false;
             SetBusy(new BusyState { Visible = false });
         }
 
