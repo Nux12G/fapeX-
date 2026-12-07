@@ -72,7 +72,7 @@ FapeXData/
 - **工具箱**：游戏内存守护、进程优先级、内存整理、DNS 延迟测试、系统报告、电池报告、右键菜单工具、常用 Windows 工具、系统还原点、全部恢复。
 - **游戏内存守护（仅限单机游戏）**：指定游戏 exe，仅在游戏运行时监控内存压力。开启前必须确认“仅限单机游戏”；检测到 Vanguard/EAC/BattlEye/Faceit/ESEA/腾讯 ACE 等反作弊进程会自动暂停。默认只提醒；手动开启“高压力时整理后台”后，只对后台进程做工作集回收，跳过游戏、反作弊和系统关键进程，120 秒冷却，不清空待机列表、不结束程序。
 - **外观**：深色/明亮、4 套强调色、字号 90%–130%、动画 关闭/轻柔/丰富。
-- **避坑指南**：把 BoosterX 官方说明与 B站实测结论整理成“能做/不能做”的清单。
+- **避坑指南**：把 BoosterX 官方说明与作者实测结论整理成“能做/不能做”的清单。
 - **PRO**：页面上的 PRO 标记全部可用，不需要额外解锁。
 
 ## 安全边界（刻意不做的事）
@@ -115,6 +115,6 @@ powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
 ## 参考与说明
 
 - [BoosterX 官方 Wiki（简体中文）](https://wiki.boosterx.org/zh-cn/)
-- [B站：BoosterX 亲测优化指南](https://www.bilibili.com/video/BV1yraR6CEXy)
+- [作者抖音主页](https://www.douyin.com/user/MS4wLjABAAAAtdckNueQ8uue936E0OwyQtX8zTt4kvH78bMVclt-zBk?from_tab_name=main)
 - 本项目是独立实现，不包含 BoosterX 的代码或资源；功能设计参考公开资料与 Windows 官方文档。
 - 系统优化存在硬件/驱动差异，请以自己的实测结果为准。使用前建议创建还原点。

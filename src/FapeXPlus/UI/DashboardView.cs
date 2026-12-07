@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using FapeXPlus.Controls;
 using FapeXPlus.ViewModels;
 
@@ -19,6 +20,19 @@ namespace FapeXPlus.UI
             _viewModel = viewModel;
             _ring = FindName<RingChart>("HealthRing");
             _cpuGraph = FindName<HistoryGraph>("CpuGraph");
+            Button reward = FindName<Button>("RewardButton");
+            if (reward != null)
+            {
+                reward.Click += delegate
+                {
+                    MainWindow window = Window.GetWindow(this) as MainWindow;
+                    if (window != null)
+                    {
+                        window.ShowReward();
+                    }
+                };
+            }
+
             Loaded += OnLoaded;
             _viewModel.Main.PropertyChanged += OnMainPropertyChanged;
         }

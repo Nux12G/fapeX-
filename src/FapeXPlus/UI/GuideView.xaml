@@ -8,7 +8,7 @@
         <Grid Margin="0,0,0,18">
             <StackPanel>
                 <TextBlock Text="避坑指南" Style="{DynamicResource PageTitle}" />
-                <TextBlock Text="优化不是越多越好。这里把 BoosterX 官方说明和 B站实测里最容易踩坑的项目，翻译成能直接执行的结论。"
+                <TextBlock Text="优化不是越多越好。这里把 BoosterX 官方说明和作者实测里最容易踩坑的项目，翻译成能直接执行的结论。"
                            Style="{DynamicResource BodyLarge}" Margin="0,7,0,0" MaxWidth="800" HorizontalAlignment="Left" />
             </StackPanel>
         </Grid>
@@ -27,8 +27,8 @@
                                LineHeight="19" HorizontalAlignment="Left" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <Button x:Name="VideoLinkButton" Content="打开 B站参考视频"
-                            Tag="https://www.bilibili.com/video/BV1yraR6CEXy"
+                    <Button x:Name="VideoLinkButton" Content="打开作者抖音主页"
+                            Tag="https://www.douyin.com/user/MS4wLjABAAAAtdckNueQ8uue936E0OwyQtX8zTt4kvH78bMVclt-zBk?from_tab_name=main"
                             Style="{DynamicResource PrimaryButton}" FontSize="11.5" Padding="14,8" />
                     <Button x:Name="WikiLinkButton" Content="BoosterX 官方 Wiki"
                             Tag="https://wiki.boosterx.org/zh-cn/"
@@ -158,7 +158,7 @@
             </StackPanel>
         </Grid>
 
-        <TextBlock Text="参考：B站《BoosterX亲测优化指南》与 BoosterX 官方 Wiki。视频与 Wiki 内容可能随版本更新，具体以你的 Windows 版本和硬件实测为准。"
+        <TextBlock Text="参考：作者抖音主页与 BoosterX 官方 Wiki。内容可能随版本更新，具体以你的 Windows 版本和硬件实测为准。"
                    Style="{DynamicResource Caption}" FontSize="9.8" TextWrapping="Wrap" Margin="2,16,0,0" />
     </StackPanel>
 </ScrollViewer>

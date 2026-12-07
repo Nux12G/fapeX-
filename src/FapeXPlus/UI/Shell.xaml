@@ -222,6 +222,43 @@
         </Border>
     </Grid>
 
+    <!-- ============ Reward ============ -->
+    <Grid x:Name="RewardLayer" Background="{DynamicResource DialogOverlayBrush}" Visibility="Collapsed">
+        <Border Width="460" Padding="22" CornerRadius="18" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AmberSoftBrush}">
+                            <TextBlock Text="&#xEB51;" FontFamily="{DynamicResource IconFont}" FontSize="16"
+                                       Foreground="{DynamicResource AmberBrush}" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="打赏作者" FontSize="18" FontWeight="Bold" />
+                            <TextBlock Text="如果这个工具帮到了你" Style="{DynamicResource Caption}" FontSize="10" />
+                        </StackPanel>
+                    </StackPanel>
+                    <Button x:Name="RewardCloseButton" Content="×" FontFamily="Segoe UI" FontSize="16"
+                            Style="{DynamicResource WindowButton}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                </Grid>
+
+                <Border Background="{DynamicResource Surface2Brush}" CornerRadius="12" Padding="12" Margin="0,16,0,0"
+                        HorizontalAlignment="Center">
+                    <Image x:Name="RewardImage" Width="340" Height="340" Stretch="Uniform" />
+                </Border>
+
+                <TextBlock Text="感谢老板，任何问题请在 dy 评论区留言。" FontSize="13" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Margin="0,14,0,0" />
+                <TextBlock Text="抖音 Nux_（无畏契约） × 不会编程之人" Style="{DynamicResource Caption}"
+                           FontSize="10" HorizontalAlignment="Center" Margin="0,5,0,0" />
+                <Button x:Name="RewardCloseFooterButton" Content="关闭" Style="{DynamicResource SecondaryButton}" FontSize="11"
+                        HorizontalAlignment="Center" Margin="0,14,0,0" Padding="24,7" />
+            </StackPanel>
+        </Border>
+    </Grid>
+
     <!-- ============ Toasts ============ -->
     <ItemsControl x:Name="ToastList" Width="370" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                   Margin="0,0,22,20" IsHitTestVisible="False">

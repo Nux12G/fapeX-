@@ -35,6 +35,8 @@ namespace FapeXPlus
         private TextBlock _dialogMessage;
         private Button _dialogOk;
         private Button _dialogCancel;
+        private Grid _rewardLayer;
+        private Image _rewardImage;
         private ItemsControl _toastList;
         private RotateTransform _busyRotate;
         private TaskCompletionSource<bool> _dialogCompletion;
@@ -110,6 +112,8 @@ namespace FapeXPlus
             _dialogMessage = (TextBlock)_shell.FindName("DialogMessage");
             _dialogOk = (Button)_shell.FindName("DialogOk");
             _dialogCancel = (Button)_shell.FindName("DialogCancel");
+            _rewardLayer = (Grid)_shell.FindName("RewardLayer");
+            _rewardImage = (Image)_shell.FindName("RewardImage");
             _toastList = (ItemsControl)_shell.FindName("ToastList");
             _busyRotate = _shell.FindName("BusyRotate") as RotateTransform;
 
@@ -118,6 +122,11 @@ namespace FapeXPlus
             BitmapImage image = ImageAssets.Load("FapeXPlus.Assets.logo.png");
             if (logo != null) logo.Source = image;
             if (splashLogo != null) splashLogo.Source = image;
+            if (_rewardImage != null)
+            {
+                _rewardImage.Source = ImageAssets.Load("FapeXPlus.Assets.reward_qr.jpg");
+            }
+
             if (_toastList != null) _toastList.ItemsSource = App.Instance.Ui.Toasts;
 
             TextBlock version = (TextBlock)_shell.FindName("VersionText");
@@ -201,6 +210,21 @@ namespace FapeXPlus
                 }
             };
 
+            Button rewardClose = (Button)_shell.FindName("RewardCloseButton");
+            Button rewardFooterClose = (Button)_shell.FindName("RewardCloseFooterButton");
+            if (rewardClose != null) rewardClose.Click += delegate { HideReward(); };
+            if (rewardFooterClose != null) rewardFooterClose.Click += delegate { HideReward(); };
+            if (_rewardLayer != null)
+            {
+                _rewardLayer.MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e)
+                {
+                    if (e.OriginalSource == _rewardLayer)
+                    {
+                        HideReward();
+                    }
+                };
+            }
+
             App.Instance.Ui.ConfirmRequested += ShowConfirmAsync;
             App.Instance.Ui.BusyChanged += OnBusyChanged;
             App.Instance.SettingsService.Changed += delegate { ApplyAnimationLevel(); };
@@ -211,6 +235,29 @@ namespace FapeXPlus
             if (item == null) return;
             string captured = key;
             item.Checked += delegate { Navigate(captured); };
+        }
+
+        public void ShowReward()
+        {
+            if (_rewardLayer == null)
+            {
+                return;
+            }
+
+            _rewardLayer.Visibility = Visibility.Visible;
+            _rewardLayer.Opacity = 0;
+            _rewardLayer.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
+        }
+
+        private void HideReward()
+        {
+            if (_rewardLayer == null || _rewardLayer.Visibility != Visibility.Visible)
+            {
+                return;
+            }
+
+            _rewardLayer.Visibility = Visibility.Collapsed;
         }
 
         private void OnTitleBarMouseDown(object sender, MouseButtonEventArgs e)
@@ -688,7 +735,12 @@ namespace FapeXPlus
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Escape && _dialogActive)
+            if (e.Key == Key.Escape && _rewardLayer != null && _rewardLayer.Visibility == Visibility.Visible)
+            {
+                HideReward();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Escape && _dialogActive)
             {
                 CloseDialog(false);
                 e.Handled = true;

@@ -55,6 +55,7 @@ foreach ($file in $xamlFiles) {
 }
 $resourceArgs.Add("/resource:$(Join-Path $work 'assets\logo.png'),FapeXPlus.Assets.logo.png")
 $resourceArgs.Add("/resource:$(Join-Path $work 'assets\logo.ico'),FapeXPlus.Assets.logo.ico")
+$resourceArgs.Add("/resource:$(Join-Path $work 'assets\reward_qr.jpg'),FapeXPlus.Assets.reward_qr.jpg")
 
 $manifest = Join-Path $workSrc 'app.manifest'
 if ($TestMode) {

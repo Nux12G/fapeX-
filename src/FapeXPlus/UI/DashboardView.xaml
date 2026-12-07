@@ -28,6 +28,8 @@
                 </StackPanel>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <Button x:Name="RewardButton" Content="打赏作者" Style="{DynamicResource GhostButton}"
+                        FontSize="11" Padding="10,7" Margin="0,0,7,0" />
                 <Button Content="重新扫描" Style="{DynamicResource SecondaryButton}"
                         Command="{Binding ScanCommand}" Margin="0,0,9,0" />
                 <Button Content="一键优化" Style="{DynamicResource PrimaryButton}"
@@ -213,7 +215,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                        Foreground="{DynamicResource AmberBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="B站避坑速览" Style="{DynamicResource H3}" FontSize="14.5" Margin="8,0,0,0" />
+                            <TextBlock Text="避坑速览" Style="{DynamicResource H3}" FontSize="14.5" Margin="8,0,0,0" />
                         </StackPanel>
                         <TextBlock Text="全局关 FSO 不一定更快；HAGS、鼠标加速是否有效取决于游戏和硬件。不要照抄“极致优化包”。"
                                    Style="{DynamicResource Caption}" FontSize="10.5" TextWrapping="Wrap"
