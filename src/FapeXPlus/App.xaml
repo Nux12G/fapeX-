@@ -1,0 +1,26 @@
+<Application x:Class="FapeXPlus.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Brushes.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <sys:Double x:Key="FontSizeSmall">12.5</sys:Double>
+            <sys:Double x:Key="FontSizeBody">15</sys:Double>
+            <sys:Double x:Key="FontSizeBodyLarge">16</sys:Double>
+            <sys:Double x:Key="FontSizeH3">17</sys:Double>
+            <sys:Double x:Key="FontSizeH2">21</sys:Double>
+            <sys:Double x:Key="FontSizeH1">29</sys:Double>
+            <sys:Double x:Key="FontSizeDisplay">44</sys:Double>
+
+            <FontFamily x:Key="AppFont">Microsoft YaHei UI, Microsoft YaHei, Segoe UI</FontFamily>
+            <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+            <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

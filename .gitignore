@@ -1,0 +1,17 @@
+# Build output
+**/bin/
+**/obj/
+artifacts/
+backups/bin/
+*.user
+*.suo
+
+# Local tools / caches
+_tools/
+.dotnet/
+*.log
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store
