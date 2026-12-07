@@ -15,6 +15,7 @@ namespace FapeXPlus.Services
         public bool Enabled { get; set; }
         public bool AutoTrim { get; set; }
         public bool GameRunning { get; set; }
+        public bool AntiCheatDetected { get; set; }
         public string GameName { get; set; }
         public string StatusText { get; set; }
         public string LastAction { get; set; }
@@ -116,6 +117,13 @@ namespace FapeXPlus.Services
                     return;
                 }
 
+                if (!_settings.GameGuardSinglePlayerConfirmed)
+                {
+                    status.StatusText = "请先确认“仅限单机游戏”后再开启守护";
+                    SetStatus(status);
+                    return;
+                }
+
                 if (string.IsNullOrWhiteSpace(status.GameName))
                 {
                     status.StatusText = "请先选择一个要守护的游戏 exe";
@@ -125,6 +133,24 @@ namespace FapeXPlus.Services
 
                 string wanted = NormalizeName(status.GameName);
                 Process[] processes = Process.GetProcesses();
+
+                string antiCheat = FindAntiCheatProcess(processes);
+                if (!string.IsNullOrEmpty(antiCheat))
+                {
+                    status.AntiCheatDetected = true;
+                    status.StatusText = "检测到反作弊（" + antiCheat + "），游戏守护已自动暂停 · 仅限单机游戏";
+                    if (DateTime.Now - _lastNotice > TimeSpan.FromMinutes(3))
+                    {
+                        _lastNotice = DateTime.Now;
+                        RaiseNotice("检测到反作弊进程：" + antiCheat +
+                            "。游戏内存守护已暂停，请勿在竞技/反作弊游戏运行时使用。");
+                    }
+
+                    SetStatus(status);
+                    DisposeAll(processes);
+                    return;
+                }
+
                 Process[] gameProcesses = processes
                     .Where(p => SafeName(p).Equals(wanted, StringComparison.OrdinalIgnoreCase))
                     .ToArray();
@@ -243,6 +269,48 @@ namespace FapeXPlus.Services
             result.Message = string.Format("已整理 {0} 个后台进程，可用内存增加约 {1:0} MB", trimmed, freedMb);
             AppLog.Info("游戏内存守护：" + result.Message + "（未触碰游戏/反作弊）");
             return result;
+        }
+
+        private static string FindAntiCheatProcess(Process[] processes)
+        {
+            foreach (Process process in processes)
+            {
+                string name = SafeName(process);
+                if (IsAntiCheatProcess(name))
+                {
+                    return name;
+                }
+            }
+
+            return null;
+        }
+
+        private static bool IsAntiCheatProcess(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return false;
+            }
+
+            string value = name.ToLowerInvariant();
+            string[] markers =
+            {
+                "vgc", "vgk", "vgtray", "vanguard",
+                "easyanticheat", "beservice", "battleye",
+                "faceit", "esea",
+                "tenprotect", "ace-game", "aceguard", "ace-guard", "anticheatexpert",
+                "xigncode", "gameguard", "nprotect", "neac", "sguard"
+            };
+
+            foreach (string marker in markers)
+            {
+                if (value.Contains(marker))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static void DisposeAll(Process[] processes)

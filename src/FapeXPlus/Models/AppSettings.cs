@@ -22,6 +22,7 @@ namespace FapeXPlus.Models
         public string LastBackupTime { get; set; }
         public bool GameGuardEnabled { get; set; }
         public bool GameGuardAutoTrim { get; set; }
+        public bool GameGuardSinglePlayerConfirmed { get; set; }
         public string GameGuardProcess { get; set; }
 
         public AppSettings()
@@ -43,6 +44,7 @@ namespace FapeXPlus.Models
             LastBackupTime = "";
             GameGuardEnabled = false;
             GameGuardAutoTrim = false;
+            GameGuardSinglePlayerConfirmed = false;
             GameGuardProcess = "";
         }
     }

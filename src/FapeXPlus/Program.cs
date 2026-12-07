@@ -108,8 +108,16 @@ namespace FapeXPlus
                 Tools = new ToolService();
                 StartupManager = new StartupService();
                 Services = new ServiceCatalog();
+                if (!SettingsService.Settings.GameGuardSinglePlayerConfirmed)
+                {
+                    SettingsService.Settings.GameGuardEnabled = false;
+                    SettingsService.Settings.GameGuardAutoTrim = false;
+                }
+
                 GameGuard = new GameMemoryGuard(SettingsService.Settings);
-                if (SettingsService.Settings.GameGuardEnabled && !string.IsNullOrWhiteSpace(SettingsService.Settings.GameGuardProcess))
+                if (SettingsService.Settings.GameGuardEnabled &&
+                    SettingsService.Settings.GameGuardSinglePlayerConfirmed &&
+                    !string.IsNullOrWhiteSpace(SettingsService.Settings.GameGuardProcess))
                 {
                     GameGuard.Start();
                 }

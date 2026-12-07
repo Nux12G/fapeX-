@@ -21,6 +21,7 @@ namespace FapeXPlus.ViewModels
         private bool _contextMenuInstalled;
         private bool _gameGuardEnabled;
         private bool _gameGuardAutoTrim;
+        private bool _gameGuardSinglePlayerConfirmed;
         private string _guardStatusText;
         private string _guardGameText;
 
@@ -46,6 +47,7 @@ namespace FapeXPlus.ViewModels
             ContextMenuText = _contextMenuInstalled ? "已安装，可移除" : "未安装";
             _gameGuardEnabled = App.Instance.SettingsService.Settings.GameGuardEnabled;
             _gameGuardAutoTrim = App.Instance.SettingsService.Settings.GameGuardAutoTrim;
+            _gameGuardSinglePlayerConfirmed = App.Instance.SettingsService.Settings.GameGuardSinglePlayerConfirmed;
             _guardGameText = string.IsNullOrWhiteSpace(App.Instance.SettingsService.Settings.GameGuardProcess)
                 ? "未选择守护游戏"
                 : "守护游戏：" + App.Instance.SettingsService.Settings.GameGuardProcess;
@@ -96,6 +98,27 @@ namespace FapeXPlus.ViewModels
             set { Set(ref _contextMenuText, value); }
         }
 
+        public bool GameGuardSinglePlayerConfirmed
+        {
+            get { return _gameGuardSinglePlayerConfirmed; }
+            set
+            {
+                if (_gameGuardSinglePlayerConfirmed == value)
+                {
+                    return;
+                }
+
+                _gameGuardSinglePlayerConfirmed = value;
+                App.Instance.SettingsService.Settings.GameGuardSinglePlayerConfirmed = value;
+                App.Instance.SettingsService.Save();
+                OnPropertyChanged("GameGuardSinglePlayerConfirmed");
+                if (!value && _gameGuardEnabled)
+                {
+                    GameGuardEnabled = false;
+                }
+            }
+        }
+
         public bool GameGuardEnabled
         {
             get { return _gameGuardEnabled; }
@@ -103,6 +126,13 @@ namespace FapeXPlus.ViewModels
             {
                 if (_gameGuardEnabled == value)
                 {
+                    return;
+                }
+
+                if (value && !_gameGuardSinglePlayerConfirmed)
+                {
+                    App.Instance.ShowToast("仅限单机游戏", "请先勾选“仅限单机游戏，我已知晓”后再开启守护。", ToastKind.Warning);
+                    OnPropertyChanged("GameGuardEnabled");
                     return;
                 }
 
