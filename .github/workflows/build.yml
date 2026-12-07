@@ -1,0 +1,64 @@
+name: Build and Sign
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Windows executable
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -NoPublish
+
+      - name: Collect unsigned executable
+        shell: powershell
+        run: |
+          $exe = Join-Path (Split-Path $env:GITHUB_WORKSPACE -Parent) 'FapeXBuild\FapeXPlus.exe'
+          if (-not (Test-Path $exe)) { throw "build output not found: $exe" }
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          Copy-Item $exe artifact\FapeXPlus.exe -Force
+          Get-FileHash artifact\FapeXPlus.exe -Algorithm SHA256 | Format-List
+
+      - name: Upload unsigned artifact
+        id: upload-unsigned-artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FapeXPlus-unsigned
+          path: artifact/FapeXPlus.exe
+          if-no-files-found: error
+
+      # SignPath is optional until the repository variables and secret exist.
+      # See docs/SignPath接入指南.md for the setup.
+      - name: Sign with SignPath
+        id: signpath
+        if: ${{ vars.SIGNPATH_PROJECT_SLUG != '' }}
+        uses: signpath/github-action-submit-signing-request@v1.2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned-artifact.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Upload signed artifact
+        if: ${{ steps.signpath.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FapeXPlus-signed
+          path: signed
+          if-no-files-found: error

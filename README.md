@@ -1,59 +1,51 @@
-# FapeX PLUS
+<p align="center">
+  <img src="assets/logo.png" width="112" alt="FapeX PLUS logo" />
+</p>
 
-> 面向 Windows 10 / 11 的可回滚系统性能调校工具。UI 重做、字号加大、动画可调，所有 PRO 功能默认解锁。
->
-> **创作者：抖音 Nux_（无畏契约） × 不会编程之人**
+<h1 align="center">FapeX PLUS</h1>
 
-## 怎么启动
+<p align="center">
+  <b>给 Windows 10 / 11 做一次可回滚的减负调校</b><br />
+  不用懂注册表，点几下就能优化；每一项先备份，不满意可以恢复。
+</p>
 
-1. 打开本文件夹。
-2. 双击根目录的 **`FapeX PLUS.exe`**。
-3. Windows 会弹出 UAC 管理员权限请求，点击“是”。优化系统服务、注册表需要管理员权限。
-4. 如果 Windows SmartScreen 提示“已保护你的电脑”：
-   - 点击“更多信息”；
-   - 点击“仍要运行”。
-   - 这是未购买代码签名证书的本地工具都会遇到的情况，不是病毒提示。
+<p align="center">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-4F8CFF" />
+  <img alt=".NET Framework" src="https://img.shields.io/badge/.NET%20Framework-4.8-7B61FF" />
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-3DDC97" />
+  <a href="https://github.com/Nux12G/fapeX-/actions/workflows/build.yml">
+    <img alt="Build" src="https://github.com/Nux12G/fapeX-/actions/workflows/build.yml/badge.svg" />
+  </a>
+</p>
 
-启动后建议先看 **避坑指南**，再决定要不要开进阶项。所有优化都不会自动执行。
+<p align="center">
+  <a href="https://github.com/Nux12G/fapeX-/releases">下载最新版</a> ·
+  <a href="docs/功能清单.md">功能清单</a> ·
+  <a href="docs/风险与后果.md">风险与后果</a> ·
+  <a href="docs/Windows拦截与解除说明.md">Windows 拦截说明</a> ·
+  <a href="https://github.com/Nux12G/fapeX-/issues">反馈问题</a>
+</p>
 
-## 数据与回滚
+> **FapeX PLUS is a free, reversible Windows 10/11 tuning utility for people who don't want to edit the registry by hand.** Every change is backed up and can be reverted. No telemetry, no ads, no bundled software.
 
-程序采用便携式数据目录，首次运行会在 exe 同目录创建：
+## 为什么做这个
 
-```text
-FapeXData/
-├─ Backup/          # 逐项注册表/服务原始快照 + 注册表 .reg 导出
-├─ Logs/            # 本地日志
-├─ Reports/         # 系统报告、电池报告
-├─ Cache/
-└─ settings.xml     # 外观、字号、动画等设置
-```
+网上的“优化教程”通常有两个问题：
 
-如果你把 exe 放在不可写目录（例如 `Program Files`），程序会自动回退到
-`%LocalAppData%\FapeX PLUS`，不会因为权限问题崩溃。
+- 只告诉你改什么，不告诉你**怎么退**；
+- 对小白不友好，改坏系统后很难恢复。
 
-### 怎么撤销
+FapeX PLUS 的做法是：
 
-- 单项撤销：在对应功能页，把开关关掉。注册表/服务项会按原始快照恢复；
-  电源计划、Netsh 等命令项会恢复到 Windows 安全默认（例如平衡电源）。
-- 全部撤销：**工具箱 → 内存与还原 → 恢复全部优化**。
-- 服务页也有 **恢复** 按钮，只恢复通过 FapeX 改过的服务启动类型。
-- 额外保险：工具箱 → **创建还原点**；或设置页 → **创建还原点**。
-  - 如果 Windows 返回错误 1058，说明系统还原服务或 C: 系统保护未启用；程序会提示是否启用系统保护并重试。
-  - Windows 默认 24 小时内只允许创建一次还原点。
-- 备份目录可以直接打开：工具箱底部 **打开备份文件夹**。
+- **先备份，再修改**：注册表/服务读取修改前的真实值，保存快照；
+- **逐项开关**：不搞不可见的黑盒优化；
+- **可一键恢复**：单项撤销或恢复全部；
+- **全中文、大字号、深色 UI**：给不想折腾的人用；
+- **完全免费**：没有 PRO 付费墙、广告或捆绑。
 
-> 先备份，再改动。FapeX 不靠猜 Windows 默认值，而是读取修改前的真实值。
+## 功能
 
-### 风险提示
-
-进阶/实验性项目在页面中会显示 **“可能后果”**，例如发热、功耗、打印/搜索/录制功能受影响，
-以及 HAGS/FSO 可能造成的黑屏或 HDR/VRR 异常。开启这类项目会额外弹一次确认；
-一键方案如果包含这类项目，也会在确认框中列出数量与名称。详见 `docs/风险与后果.md`。
-
-## 已实现功能
-
-### 优化项目（57 项，逐项开关 + 快照）
+### 57 项可回滚优化
 
 | 分类 | 数量 | 代表功能 |
 | --- | ---: | --- |
@@ -68,55 +60,117 @@ FapeXData/
 
 - **一键优化**：日常轻量 / 电竞竞技 / 极致性能 / 安静办公，四套方案，逐项备份。
 - **清理空间**：临时文件、系统临时文件、缩略图、错误报告、D3D 缓存、Prefetch（进阶）、回收站、DNS。
-- **服务与启动**：10 个可管理服务，启动类型调整；启动项启用/禁用（StartupApproved，不删除项目）；启动项建议检测，一键禁用更新器/后台助手，自动避开安全、驱动、音频、输入和反作弊项。
-- **工具箱**：NVIDIA 一键优化、游戏内存守护、进程优先级、内存整理、DNS 延迟测试、系统报告、电池报告、右键菜单工具、常用 Windows 工具、系统还原点、全部恢复。
-- **NVIDIA 一键优化（Windows 侧）**：检测 N 卡和驱动，应用游戏模式、关闭 Game DVR、开启 HAGS、为选中的游戏设置 Windows 高性能 GPU 偏好。不超频、不改电压、不修改 NVIDIA 控制面板/驱动配置；HAGS 需重启，异常可撤销。
-- **NVIDIA 控制面板向导**：快捷打开 NVIDIA 控制面板/NVIDIA App，提供电源模式、低延迟、垂直同步、限帧、高性能 GPU 等半自动设置清单，支持一键复制。
-- **游戏内存守护（仅限单机游戏）**：指定游戏 exe，仅在游戏运行时监控内存压力。开启前必须确认“仅限单机游戏”；检测到 Vanguard/EAC/BattlEye/Faceit/ESEA/腾讯 ACE 等反作弊进程会自动暂停。默认只提醒；手动开启“高压力时整理后台”后，只对后台进程做工作集回收，跳过游戏、反作弊和系统关键进程，120 秒冷却，不清空待机列表、不结束程序。
-- **外观**：深色/明亮、4 套强调色、字号 90%–130%、动画 关闭/轻柔/丰富。
-- **避坑指南**：把 BoosterX 官方说明与作者实测结论整理成“能做/不能做”的清单。
-- **PRO**：页面上的 PRO 标记全部可用，不需要额外解锁。
+- **服务与启动**：服务启动类型调整；启动项启用/禁用；启动项建议检测，一键禁用更新器/后台助手，自动避开安全、驱动、音频、输入和反作弊项。
+- **NVIDIA 一键优化（Windows 侧）**：检测 N 卡/驱动，应用游戏模式、关闭 Game DVR、开启 HAGS，并为选中的游戏设置 Windows 高性能 GPU 偏好。
+- **NVIDIA 控制面板向导**：快捷打开控制面板/NVIDIA App，提供电源模式、低延迟、垂直同步、限帧、高性能 GPU 等半自动设置清单，可复制。
+- **游戏内存守护（仅限单机游戏）**：指定游戏后监控内存压力；默认只提醒；检测到反作弊进程会自动暂停；不碰游戏、反作弊和系统关键进程。
+- **工具箱**：进程优先级、内存整理、DNS 延迟测试、系统报告、电池报告、右键菜单工具、常用 Windows 工具、系统还原点、全部恢复。
+- **外观**：深色/明亮、4 套强调色、字号 90%–130%、动画关闭/轻柔/丰富。
+- **避坑指南**：把公开资料和作者实测整理成“能做/不能做”的清单。
 
-## 安全边界（刻意不做的事）
+## 安全边界
 
-- 不关闭 Microsoft Defender、防火墙、Windows Update。
-- 不删除系统还原点、不批量卸载应用、不删除个人文件。
-- 不提供“把鼠标事件队列改小”的开关。BoosterX 已把 `MouseDataQueueSize` 标为过时：改小不会降低延迟，反而可能丢事件。
-- 全局 FSO 关闭标为实验性，默认隐藏，必须开启专家模式并二次确认。
-- 不保证 FPS 提升。是否有效取决于硬件、驱动、游戏引擎和输入路径，建议对比 1% low 与帧时间，而不是只看平均帧率。
+刻意不做的事：
+
+- 不关闭 Microsoft Defender、防火墙、Windows Update；
+- 不删除系统还原点、不批量卸载应用、不删除个人文件；
+- 不提供“把鼠标事件队列改小”的开关；
+- 不注入游戏、不读写游戏内存、不做宏；
+- 不保证 FPS 提升，效果取决于硬件、驱动、游戏引擎和输入路径；
+- 游戏内存守护仅限单机游戏，遇到反作弊会自动暂停。
+
+> 系统优化有风险。首次使用建议先创建系统还原点，并逐项测试。详见 [风险与后果](docs/风险与后果.md)。
+
+## 下载与使用
+
+1. 打开 [Releases](https://github.com/Nux12G/fapeX-/releases) 下载最新版；
+2. 完整解压 ZIP，不要直接在压缩包里运行；
+3. 双击 `FapeX PLUS.exe`，UAC 选择“是”；
+4. 如果被 Windows 拦截，先看 [Windows 拦截与解除说明](docs/Windows拦截与解除说明.md)。
+
+> 当前构建未购买商业代码签名证书。SmartScreen/智能应用控制可能提示；**关闭智能应用控制不可逆**，请先阅读说明再决定。
+
+## 从源码构建
+
+不需要安装 .NET SDK。Windows 10/11 自带 .NET Framework 4.8 和 C# 编译器。
+
+```powershell
+git clone https://github.com/Nux12G/fapeX-.git
+cd fapeX-
+powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+```
+
+可选参数：
+
+- 测试版（不请求管理员）：`.\scripts\build.ps1 -TestMode`
+- 仅编译、不发布到根目录：`.\scripts\build.ps1 -NoPublish`
+- 构建目录自动使用无空格路径，避免系统自带 `csc.exe` 的 Win32 资源临时文件问题；
+- 每次发布前旧 exe 会备份到 `backups/bin/`。
+
+GitHub Actions 会在 `windows-latest` 上自动构建；工作流见 [`.github/workflows/build.yml`](.github/workflows/build.yml)。
+
+## 代码签名与 SignPath
+
+项目已准备好 **SignPath** 签名工作流：
+
+- artifact configuration：`.signpath/artifact-configuration.xml`
+- GitHub Actions：`.github/workflows/build.yml`
+- 接入步骤：[docs/SignPath接入指南.md](docs/SignPath接入指南.md)
+
+签名步骤需要项目维护者自行申请 [SignPath Foundation](https://signpath.org/apply)、安装 SignPath GitHub App 并配置仓库 Variables/Secret。**在配置完成前，Release 构建仍未签名。**
+
+> 代码签名不等于自动通过 Smart App Control。长期分发建议使用签名 + 稳定信誉，或上架 Microsoft Store。
 
 ## 项目结构
 
 ```text
 FapeX PLUS/
-├─ FapeX PLUS.exe          # 成品，双击即用（根目录）
-├─ 启动说明.txt
-├─ README.md
-├─ assets/                 # logo.png / logo.ico
-├─ src/FapeXPlus/          # C# 源码、运行时 XAML
-├─ scripts/                # 构建、图标生成脚本
-├─ docs/                   # 功能清单、回滚与安全说明
-├─ backups/bin/            # 每次发布前的旧 exe 备份
-└─ FapeXData/              # 首次运行后生成（设置、日志、回滚备份）
+├─ assets/                  # logo、赞赏码等资源
+├─ src/FapeXPlus/           # C# 源码、运行时 XAML
+├─ scripts/                 # 构建、图标生成脚本
+├─ docs/                    # 功能、风险、签名与 Windows 拦截说明
+├─ .github/workflows/       # GitHub Actions 构建/签名
+├─ .signpath/               # SignPath artifact configuration
+├─ backups/bin/             # 本地构建时的旧 exe 备份（不提交）
+└─ FapeXData/               # 首次运行生成（设置、日志、回滚备份，不提交）
 ```
 
-## 重新编译
+生成物 `FapeX PLUS.exe` 不纳入 Git 仓库，Release 由构建工作流生成。
 
-不需要安装 .NET SDK。Windows 10/11 自带 .NET Framework 4.8 和 C# 编译器。
+## 数据与隐私
 
-```powershell
-# 在项目根目录
-powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
+程序是便携式的，首次运行在 exe 同目录创建 `FapeXData/`：
+
+```text
+FapeXData/
+├─ Backup/          # 逐项注册表/服务快照
+├─ Logs/            # 本地日志
+├─ Reports/         # 系统/电池报告
+├─ Cache/
+└─ settings.xml     # 外观、字号、动画等设置
 ```
 
-- 测试版（不请求管理员）：`.\scripts\build.ps1 -TestMode`
-- 仅编译、不发布到根目录：`.\scripts\build.ps1 -NoPublish`
-- 构建目录自动使用无空格路径，避免系统自带 csc 的 Win32 资源临时文件问题。
-- 每次发布前旧 exe 会备份到 `backups/bin/`。
+- 不上传遥测；
+- 不包含广告 SDK；
+- 不收集个人文件；
+- 报告只包含系统配置摘要。
 
-## 参考与说明
+## 贡献
 
-- [BoosterX 官方 Wiki（简体中文）](https://wiki.boosterx.org/zh-cn/)
-- [作者抖音主页](https://www.douyin.com/user/MS4wLjABAAAAtdckNueQ8uue936E0OwyQtX8zTt4kvH78bMVclt-zBk?from_tab_name=main)
-- 本项目是独立实现，不包含 BoosterX 的代码或资源；功能设计参考公开资料与 Windows 官方文档。
-- 系统优化存在硬件/驱动差异，请以自己的实测结果为准。使用前建议创建还原点。
+欢迎提交 Issue 和 PR。提交前请：
+
+1. 说明 Windows 版本、硬件和复现步骤；
+2. 不要提交 `FapeXData/`、日志、个人路径或证书；
+3. 修改优化项时，同时说明回滚方式和可能后果；
+4. 不要加入关闭安全中心、绕过反作弊或静默安装的代码。
+
+## 致谢
+
+- 创作者：**抖音 Nux_（无畏契约） × 不会编程之人**
+- 抖音主页：<https://www.douyin.com/user/MS4wLjABAAAAtdckNueQ8uue936E0OwyQtX8zTt4kvH78bMVclt-zBk>
+- 功能设计参考 BoosterX 公开 Wiki 与 Windows 官方文档；本项目为独立实现，不包含 BoosterX 的代码或资源。
+- 与 Microsoft、NVIDIA、BoosterX 无隶属关系。
+
+## License
+
+[MIT](LICENSE)
