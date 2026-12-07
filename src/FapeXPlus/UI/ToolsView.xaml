@@ -68,6 +68,38 @@
                     <StackPanel>
                         <Grid>
                             <StackPanel>
+                                <TextBlock Text="NVIDIA 一键优化" Style="{DynamicResource H3}" FontSize="15" />
+                                <TextBlock Text="Windows 侧调校，不超频、不改驱动配置" Style="{DynamicResource Caption}"
+                                           FontSize="10" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <Button Content="检测" Style="{DynamicResource GhostButton}" FontSize="10.5"
+                                    Command="{Binding DetectNvidiaCommand}" HorizontalAlignment="Right"
+                                    VerticalAlignment="Center" Padding="9,5" />
+                        </Grid>
+
+                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="10,8" Margin="0,9,0,7">
+                            <TextBlock Text="{Binding NvidiaStatus}" Style="{DynamicResource Caption}" FontSize="10"
+                                       TextWrapping="Wrap" LineHeight="15" />
+                        </Border>
+
+                        <TextBlock Text="{Binding NvidiaGameLabel}" Style="{DynamicResource Caption}" FontSize="9.5"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="选择游戏 exe（可选）" Style="{DynamicResource SecondaryButton}" FontSize="10.5"
+                                    Command="{Binding ChooseNvidiaGameCommand}" Padding="10,6" Margin="0,0,7,0" />
+                            <Button Content="一键优化" Style="{DynamicResource PrimaryButton}" FontSize="10.5"
+                                    Command="{Binding ApplyNvidiaCommand}" Padding="13,6" />
+                        </StackPanel>
+                        <TextBlock Text="会开启 HAGS、游戏模式、关闭 Game DVR；HAGS 需重启，异常可撤销。NVIDIA 控制面板中的低延迟/电源模式仍需手动设置。"
+                                   Style="{DynamicResource Caption}" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource AmberBrush}" Margin="0,7,0,0" LineHeight="14" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource Card}" Padding="16" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel>
                                 <TextBlock Text="游戏内存守护" Style="{DynamicResource H3}" FontSize="15" />
                                 <TextBlock Text="只监控你指定的游戏，默认只提醒" Style="{DynamicResource Caption}"
                                            FontSize="10" Margin="0,2,0,0" />

@@ -44,6 +44,7 @@ namespace FapeXPlus
         public SystemInfoService SystemInfo { get; private set; }
         public CleanupService Cleanup { get; private set; }
         public ToolService Tools { get; private set; }
+        public NvidiaService Nvidia { get; private set; }
         public StartupService StartupManager { get; private set; }
         public ServiceCatalog Services { get; private set; }
         public GameMemoryGuard GameGuard { get; private set; }
@@ -106,6 +107,7 @@ namespace FapeXPlus
                 SystemInfo = new SystemInfoService();
                 Cleanup = new CleanupService();
                 Tools = new ToolService();
+                Nvidia = new NvidiaService();
                 StartupManager = new StartupService();
                 Services = new ServiceCatalog();
                 if (!SettingsService.Settings.GameGuardSinglePlayerConfirmed)

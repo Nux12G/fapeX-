@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using Microsoft.Win32;
 using FapeXPlus.Core;
 using FapeXPlus.Models;
 using FapeXPlus.Services;
@@ -24,6 +25,10 @@ namespace FapeXPlus.ViewModels
         private bool _gameGuardSinglePlayerConfirmed;
         private string _guardStatusText;
         private string _guardGameText;
+        private string _nvidiaStatus;
+        private string _nvidiaGamePath;
+        private string _nvidiaGameLabel;
+        private bool _nvidiaDetected;
 
         public ToolsViewModel()
         {
@@ -42,6 +47,11 @@ namespace FapeXPlus.ViewModels
             OpenBackupFolderCommand = new RelayCommand(OpenBackupFolder);
             SetGuardGameCommand = new RelayCommand(SetGuardGame);
             ClearGuardGameCommand = new RelayCommand(ClearGuardGame);
+            DetectNvidiaCommand = new AsyncCommand(DetectNvidiaAsync);
+            ChooseNvidiaGameCommand = new RelayCommand(ChooseNvidiaGame);
+            ApplyNvidiaCommand = new AsyncCommand(ApplyNvidiaAsync);
+            _nvidiaStatus = "点击“检测 NVIDIA”读取显卡和 HAGS 状态。";
+            _nvidiaGameLabel = "未选择游戏 exe（可选）";
             StatusText = "所有工具都只在点击后执行。";
             _contextMenuInstalled = App.Instance.Tools.IsContextMenuInstalled();
             ContextMenuText = _contextMenuInstalled ? "已安装，可移除" : "未安装";
@@ -73,6 +83,9 @@ namespace FapeXPlus.ViewModels
         public ICommand OpenBackupFolderCommand { get; private set; }
         public ICommand SetGuardGameCommand { get; private set; }
         public ICommand ClearGuardGameCommand { get; private set; }
+        public ICommand DetectNvidiaCommand { get; private set; }
+        public ICommand ChooseNvidiaGameCommand { get; private set; }
+        public ICommand ApplyNvidiaCommand { get; private set; }
 
         public ProcessItem SelectedProcess
         {
@@ -187,6 +200,18 @@ namespace FapeXPlus.ViewModels
         {
             get { return _guardGameText; }
             private set { Set(ref _guardGameText, value); }
+        }
+
+        public string NvidiaStatus
+        {
+            get { return _nvidiaStatus; }
+            private set { Set(ref _nvidiaStatus, value); }
+        }
+
+        public string NvidiaGameLabel
+        {
+            get { return _nvidiaGameLabel; }
+            private set { Set(ref _nvidiaGameLabel, value); }
         }
 
         public string ReportText
@@ -483,6 +508,81 @@ namespace FapeXPlus.ViewModels
         private void OnGuardNotice(string message)
         {
             App.Instance.ShowToast("游戏内存守护", message, ToastKind.Warning);
+        }
+
+        private async Task DetectNvidiaAsync()
+        {
+            IsBusy = true;
+            NvidiaStatus = "正在读取 NVIDIA 显卡信息…";
+            try
+            {
+                NvidiaInfo info = await Task.Run(() => App.Instance.Nvidia.Detect());
+                _nvidiaDetected = info.Detected;
+                NvidiaStatus = info.Detected
+                    ? string.Format("{0} · 驱动 {1} · HAGS {2}", info.GpuName, info.DriverVersion,
+                        info.HagsEnabled ? "已开启" : "未开启")
+                    : info.Message;
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private void ChooseNvidiaGame()
+        {
+            OpenFileDialog dialog = new OpenFileDialog();
+            dialog.Title = "选择游戏 exe";
+            dialog.Filter = "程序 (*.exe)|*.exe";
+            dialog.CheckFileExists = true;
+            if (dialog.ShowDialog() == true)
+            {
+                _nvidiaGamePath = dialog.FileName;
+                NvidiaGameLabel = "已选择：" + System.IO.Path.GetFileName(dialog.FileName);
+            }
+        }
+
+        private async Task ApplyNvidiaAsync()
+        {
+            if (!_nvidiaDetected)
+            {
+                await DetectNvidiaAsync();
+                if (!_nvidiaDetected)
+                {
+                    App.Instance.ShowToast("没有检测到 N 卡", NvidiaStatus, ToastKind.Warning);
+                    return;
+                }
+            }
+
+            bool confirmed = await App.Instance.ConfirmAsync("NVIDIA Windows 侧优化",
+                "将应用：Windows 游戏模式、关闭 Game DVR、HAGS（硬件加速 GPU 计划）" +
+                (string.IsNullOrWhiteSpace(_nvidiaGamePath) ? "。" : "，并为选中的游戏设置高性能 GPU 偏好。") +
+                "\n\nHAGS 需要重启后生效，部分显卡/驱动可能出现闪烁、黑屏或掉帧；异常时可在游戏与图形页撤销。\n\n" +
+                "本功能不超频、不改电压、不修改 NVIDIA 控制面板的驱动配置。",
+                "开始优化");
+            if (!confirmed)
+            {
+                return;
+            }
+
+            IsBusy = true;
+            App.Instance.Ui.BeginBusy("正在应用 NVIDIA 优化", "备份并应用 Windows 侧设置…");
+            NvidiaApplyResult result;
+            try
+            {
+                result = await App.Instance.Nvidia.ApplyAsync(_nvidiaGamePath);
+            }
+            finally
+            {
+                App.Instance.Ui.EndBusy();
+                IsBusy = false;
+            }
+
+            await DetectNvidiaAsync();
+            string details = result.Details.Count > 0 ? string.Join("；", result.Details.ToArray()) : result.Message;
+            App.Instance.ShowToast(result.Success ? "N 卡优化完成" : "N 卡优化未完成",
+                result.Message + "\n" + details,
+                result.Success ? (result.RequiresRestart ? ToastKind.Warning : ToastKind.Success) : ToastKind.Warning);
         }
 
         private void OpenTool(object parameter)
