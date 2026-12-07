@@ -35,9 +35,9 @@
                 </Border>
                 <TextBlock Text="FapeX" FontSize="19" FontWeight="Bold" Margin="10,0,0,0"
                            VerticalAlignment="Center" />
-                <Border Style="{StaticResource Pill}" Background="{DynamicResource AccentSoftBrush}"
+                <Border Style="{DynamicResource Pill}" Background="{DynamicResource AccentSoftBrush}"
                         Padding="7,2" Margin="7,0,0,0">
-                    <TextBlock Text="PLUS" Style="{StaticResource PillText}" FontSize="10.5" />
+                    <TextBlock Text="PLUS" Style="{DynamicResource PillText}" FontSize="10.5" />
                 </Border>
             </StackPanel>
 
@@ -50,7 +50,7 @@
             </StackPanel>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
-                <Border x:Name="AdminPill" Style="{StaticResource Pill}" Background="{DynamicResource GreenSoftBrush}"
+                <Border x:Name="AdminPill" Style="{DynamicResource Pill}" Background="{DynamicResource GreenSoftBrush}"
                         Padding="9,4" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="6" Height="6" Fill="{DynamicResource GreenBrush}" VerticalAlignment="Center" />
@@ -58,11 +58,9 @@
                                    Foreground="{DynamicResource GreenBrush}" Margin="6,0,0,0" />
                     </StackPanel>
                 </Border>
-                <Button x:Name="ThemeButton" Style="{StaticResource WindowButton}" Content="&#xE706;"
-                        ToolTip="切换明暗主题" />
-                <Button x:Name="MinButton" Style="{StaticResource WindowButton}" Content="&#xE921;" ToolTip="最小化" />
-                <Button x:Name="MaxButton" Style="{StaticResource WindowButton}" Content="&#xE922;" ToolTip="最大化" />
-                <Button x:Name="CloseButton" Style="{StaticResource WindowCloseButton}" Content="&#xE8BB;"
+                <Button x:Name="MinButton" Style="{DynamicResource WindowButton}" Content="&#xE921;" ToolTip="最小化" />
+                <Button x:Name="MaxButton" Style="{DynamicResource WindowButton}" Content="&#xE922;" ToolTip="最大化" />
+                <Button x:Name="CloseButton" Style="{DynamicResource WindowCloseButton}" Content="&#xE8BB;"
                         ToolTip="关闭" />
             </StackPanel>
             <Border Grid.ColumnSpan="3" Height="1" VerticalAlignment="Bottom"
@@ -86,37 +84,37 @@
                     </Grid.RowDefinitions>
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel Margin="0,16,0,10">
-                            <TextBlock Text="工作台" Style="{StaticResource Caption}" Margin="24,0,0,7"
+                            <TextBlock Text="工作台" Style="{DynamicResource Caption}" Margin="24,0,0,7"
                                        FontWeight="SemiBold" />
 
-                            <RadioButton x:Name="NavDashboard" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavDashboard" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE80F;" Content="总览" IsChecked="True" />
-                            <RadioButton x:Name="NavOptimize" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavOptimize" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE945;" Content="一键优化" />
-                            <RadioButton x:Name="NavSystem" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavSystem" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE770;" Content="系统优化" />
-                            <RadioButton x:Name="NavGame" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavGame" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE7FC;" Content="游戏与图形" />
-                            <RadioButton x:Name="NavMouse" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavMouse" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE962;" Content="鼠标与输入" />
-                            <RadioButton x:Name="NavNetwork" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavNetwork" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE968;" Content="网络优化" />
-                            <RadioButton x:Name="NavPrivacy" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavPrivacy" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE72E;" Content="隐私与安全" />
-                            <RadioButton x:Name="NavPower" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavPower" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE83F;" Content="电源与性能" />
 
-                            <TextBlock Text="维护" Style="{StaticResource Caption}" Margin="24,16,0,7"
+                            <TextBlock Text="维护" Style="{DynamicResource Caption}" Margin="24,16,0,7"
                                        FontWeight="SemiBold" />
-                            <RadioButton x:Name="NavClean" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavClean" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE74D;" Content="清理空间" />
-                            <RadioButton x:Name="NavServices" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavServices" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE9D9;" Content="服务与启动" />
-                            <RadioButton x:Name="NavTools" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavTools" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE90F;" Content="工具箱" />
-                            <RadioButton x:Name="NavGuide" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavGuide" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE82D;" Content="避坑指南" />
-                            <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" GroupName="Nav"
+                            <RadioButton x:Name="NavSettings" Style="{DynamicResource NavItem}" GroupName="Nav"
                                          Tag="&#xE713;" Content="设置" />
                         </StackPanel>
                     </ScrollViewer>
@@ -133,11 +131,11 @@
                                 </Border>
                                 <StackPanel Margin="9,0,0,0">
                                     <TextBlock Text="PRO 已解锁" FontSize="12.5" FontWeight="SemiBold" />
-                                    <TextBlock Text="全部高级功能可用" Style="{StaticResource Caption}" FontSize="10.5" />
+                                    <TextBlock Text="全部高级功能可用" Style="{DynamicResource Caption}" FontSize="10.5" />
                                 </StackPanel>
                             </StackPanel>
-                            <Border Style="{StaticResource Divider}" Margin="0,10" />
-                            <TextBlock x:Name="VersionText" Text="v1.0.0  ·  Windows 10 / 11" Style="{StaticResource Caption}"
+                            <Border Style="{DynamicResource Divider}" Margin="0,10" />
+                            <TextBlock x:Name="VersionText" Text="v1.0.0  ·  Windows 10 / 11" Style="{DynamicResource Caption}"
                                        FontSize="10.5" />
                         </StackPanel>
                     </Border>
@@ -169,7 +167,7 @@
                 </Grid>
                 <TextBlock x:Name="BusyTitle" Text="正在处理" FontSize="17" FontWeight="SemiBold"
                            HorizontalAlignment="Center" Margin="0,16,0,6" />
-                <TextBlock x:Name="BusyText" Text="请稍候…" Style="{StaticResource Muted}" FontSize="12.5"
+                <TextBlock x:Name="BusyText" Text="请稍候…" Style="{DynamicResource Muted}" FontSize="12.5"
                            HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
                 <ProgressBar x:Name="BusyProgress" Value="0" Margin="0,18,0,0" Height="5" />
             </StackPanel>
@@ -191,7 +189,7 @@
                     <TextBlock x:Name="DialogTitle" Text="确认操作" FontSize="19" FontWeight="SemiBold"
                                VerticalAlignment="Center" Margin="12,0,0,0" />
                 </StackPanel>
-                <TextBlock x:Name="DialogMessage" Style="{StaticResource BodyLarge}" Margin="0,16,0,0"
+                <TextBlock x:Name="DialogMessage" Style="{DynamicResource BodyLarge}" Margin="0,16,0,0"
                            LineHeight="24" />
                 <Border Background="{DynamicResource AmberSoftBrush}" CornerRadius="9" Padding="12,9" Margin="0,16,0,0">
                     <StackPanel Orientation="Horizontal">
@@ -203,9 +201,9 @@
                     </StackPanel>
                 </Border>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
-                    <Button x:Name="DialogCancel" Content="取消" Style="{StaticResource SecondaryButton}"
+                    <Button x:Name="DialogCancel" Content="取消" Style="{DynamicResource SecondaryButton}"
                             MinWidth="84" Margin="0,0,9,0" />
-                    <Button x:Name="DialogOk" Content="继续" Style="{StaticResource PrimaryButton}" MinWidth="96" />
+                    <Button x:Name="DialogOk" Content="继续" Style="{DynamicResource PrimaryButton}" MinWidth="96" />
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -230,7 +228,7 @@
                                        Foreground="{Binding Accent}" VerticalAlignment="Top" Margin="0,2,10,0" />
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding Message}" Style="{StaticResource Caption}" FontSize="11"
+                                <TextBlock Text="{Binding Message}" Style="{DynamicResource Caption}" FontSize="11"
                                            TextWrapping="Wrap" Margin="0,3,0,0" LineHeight="16" />
                             </StackPanel>
                         </Grid>
@@ -255,7 +253,7 @@
             <TextBlock Text="让每一次点击都更快、更稳" FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}"
                        HorizontalAlignment="Center" Margin="0,8,0,0" />
             <ProgressBar x:Name="SplashProgress" Width="220" Height="3" Margin="0,26,0,0" IsIndeterminate="True" />
-            <TextBlock x:Name="SplashText" Text="正在初始化调校引擎…" Style="{StaticResource Caption}"
+            <TextBlock x:Name="SplashText" Text="正在初始化调校引擎…" Style="{DynamicResource Caption}"
                        HorizontalAlignment="Center" Margin="0,12,0,0" />
         </StackPanel>
     </Grid>

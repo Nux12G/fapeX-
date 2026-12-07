@@ -1,22 +1,37 @@
 using System;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Threading;
 using FapeXPlus.Core;
+using FapeXPlus.Models;
+using FapeXPlus.Services;
 using FapeXPlus.UI;
+using FapeXPlus.ViewModels;
 
 namespace FapeXPlus
 {
+#if !SMOKE_TEST
     public static class Program
     {
         [STAThread]
         public static void Main()
         {
-            App app = new App();
-            app.InitializeComponent();
-            app.Run();
+            try
+            {
+                App app = new App();
+                app.InitializeComponent();
+                app.Run();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("FapeX PLUS 无法启动：\n\n" + ex.Message, "FapeX PLUS",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
+
+#endif
 
     public sealed class App : Application
     {
@@ -24,6 +39,14 @@ namespace FapeXPlus
 
         public SettingsService SettingsService { get; private set; }
         public UiService Ui { get; private set; }
+        public TweakCatalog Catalog { get; private set; }
+        public TweakEngine Engine { get; private set; }
+        public SystemInfoService SystemInfo { get; private set; }
+        public CleanupService Cleanup { get; private set; }
+        public ToolService Tools { get; private set; }
+        public StartupService StartupManager { get; private set; }
+        public ServiceCatalog Services { get; private set; }
+        public MainViewModel ViewModel { get; set; }
 
         public App()
         {
@@ -48,13 +71,44 @@ namespace FapeXPlus
                 SettingsService = new SettingsService();
                 Ui = new UiService();
 
+                Resources["InverseBoolConverter"] = new InverseBoolConverter();
+                Resources["BoolToVisibility"] = new BoolVisibilityConverter();
+                Resources["EmptyStringVisibility"] = new EmptyStringVisibilityConverter();
+                Resources["PercentConverter"] = new PercentConverter();
+                Resources["TrueVisibility"] = new BooleanToVisibilityConverter();
+
                 ResourceDictionary brushes = XamlLoader.Load<ResourceDictionary>("FapeXPlus.Themes.Brushes.xaml");
                 ResourceDictionary controls = XamlLoader.Load<ResourceDictionary>("FapeXPlus.Themes.Controls.xaml");
+                ResourceDictionary templates = XamlLoader.Load<ResourceDictionary>("FapeXPlus.Themes.DataTemplates.xaml");
+                // Deferred DataTemplates need their own merged scope to resolve
+                // StaticResource styles at template-instantiation time.
+                ResourceDictionary templateBrushes = XamlLoader.Load<ResourceDictionary>("FapeXPlus.Themes.Brushes.xaml");
+                ResourceDictionary templateControls = XamlLoader.Load<ResourceDictionary>("FapeXPlus.Themes.Controls.xaml");
+                templates.MergedDictionaries.Add(templateBrushes);
+                templates.MergedDictionaries.Add(templateControls);
+                templates["InverseBoolConverter"] = Resources["InverseBoolConverter"];
+                templates["BoolToVisibility"] = Resources["BoolToVisibility"];
+                templates["EmptyStringVisibility"] = Resources["EmptyStringVisibility"];
+                templates["PercentConverter"] = Resources["PercentConverter"];
+                templates["TrueVisibility"] = Resources["TrueVisibility"];
+
                 Resources.MergedDictionaries.Add(brushes);
                 Resources.MergedDictionaries.Add(controls);
+                Resources.MergedDictionaries.Add(templates);
 
                 ThemeManager.InitializeResources();
                 ThemeManager.Apply(SettingsService.Settings);
+
+                Catalog = new TweakCatalog();
+                Engine = new TweakEngine(new BackupStore(), Catalog);
+                Engine.ExpertMode = SettingsService.Settings.ExpertMode;
+                SystemInfo = new SystemInfoService();
+                Cleanup = new CleanupService();
+                Tools = new ToolService();
+                StartupManager = new StartupService();
+                Services = new ServiceCatalog();
+                ViewModel = new MainViewModel();
+
                 AppLog.Info("FapeX PLUS 启动");
 
                 MainWindow window = new MainWindow();

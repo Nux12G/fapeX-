@@ -5,6 +5,10 @@ artifacts/
 backups/bin/
 *.user
 *.suo
+*.exe
+
+# Runtime data (settings, logs, rollback snapshots)
+FapeXData/
 
 # Local tools / caches
 _tools/

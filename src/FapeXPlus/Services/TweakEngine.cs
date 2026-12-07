@@ -225,56 +225,57 @@ namespace FapeXPlus.Services
             return batch;
         }
 
-        public async Task<BatchResult> RestoreAllAsync(IProgress<BatchProgress> progress)
+        public Task<BatchResult> RestoreAllAsync(IProgress<BatchProgress> progress)
         {
-            IList<TweakBackup> backups = _store.All();
-            BatchResult batch = new BatchResult();
-            int total = backups.Count;
-            for (int i = 0; i < total; i++)
+            return Task.Run(delegate
             {
-                TweakBackup backup = backups[i];
+                IList<TweakBackup> backups = _store.All();
+                BatchResult batch = new BatchResult();
+                int total = backups.Count;
+                for (int i = 0; i < total; i++)
+                {
+                    TweakBackup backup = backups[i];
+                    if (progress != null)
+                    {
+                        progress.Report(new BatchProgress
+                        {
+                            Index = i + 1,
+                            Total = total,
+                            Message = backup.TweakId,
+                            Succeeded = batch.Succeeded,
+                            Failed = batch.Failed
+                        });
+                    }
+
+                    Tweak tweak = _catalog.Find(backup.TweakId);
+                    try
+                    {
+                        RestoreBackup(backup, tweak);
+                        _store.Remove(backup.TweakId);
+                        batch.Succeeded++;
+                    }
+                    catch (Exception ex)
+                    {
+                        batch.Failed++;
+                        batch.Errors.Add(backup.TweakId + "：" + ex.Message);
+                        AppLog.Error("恢复备份失败: " + backup.TweakId, ex);
+                    }
+                }
+
                 if (progress != null)
                 {
                     progress.Report(new BatchProgress
                     {
-                        Index = i + 1,
+                        Index = total,
                         Total = total,
-                        Message = backup.TweakId,
+                        Message = "完成",
                         Succeeded = batch.Succeeded,
                         Failed = batch.Failed
                     });
                 }
 
-                Tweak tweak = _catalog.Find(backup.TweakId);
-                try
-                {
-                    RestoreBackup(backup, tweak);
-                    _store.Remove(backup.TweakId);
-                    batch.Succeeded++;
-                }
-                catch (Exception ex)
-                {
-                    batch.Failed++;
-                    batch.Errors.Add(backup.TweakId + "：" + ex.Message);
-                    AppLog.Error("恢复备份失败: " + backup.TweakId, ex);
-                }
-
-                await Task.Yield();
-            }
-
-            if (progress != null)
-            {
-                progress.Report(new BatchProgress
-                {
-                    Index = total,
-                    Total = total,
-                    Message = "完成",
-                    Succeeded = batch.Succeeded,
-                    Failed = batch.Failed
-                });
-            }
-
-            return batch;
+                return batch;
+            });
         }
 
         private TweakBackup CreateBackup(Tweak tweak)

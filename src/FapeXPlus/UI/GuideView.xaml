@@ -1,0 +1,164 @@
+<ScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              x:Name="PageRoot"
+              VerticalScrollBarVisibility="Auto"
+              HorizontalScrollBarVisibility="Disabled"
+              Background="Transparent">
+    <StackPanel Margin="28,24,28,34" HorizontalAlignment="Stretch">
+        <Grid Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Text="避坑指南" Style="{DynamicResource PageTitle}" />
+                <TextBlock Text="优化不是越多越好。这里把 BoosterX 官方说明和 B站实测里最容易踩坑的项目，翻译成能直接执行的结论。"
+                           Style="{DynamicResource BodyLarge}" Margin="0,7,0,0" MaxWidth="800" HorizontalAlignment="Left" />
+            </StackPanel>
+        </Grid>
+
+        <Border CornerRadius="16" Background="{DynamicResource HeroGradient}" Padding="22" Margin="0,0,0,16"
+                BorderBrush="#334F8CFF" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="先立规矩，再谈帧率" FontSize="21" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="FapeX 的默认值偏保守：只做可解释、可回滚的改动。遇到“提升 300%”的优化包，先问它改了什么、怎么退。"
+                               Foreground="#CDDBFF" FontSize="12" TextWrapping="Wrap" MaxWidth="650" Margin="0,8,0,0"
+                               LineHeight="19" HorizontalAlignment="Left" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Button x:Name="VideoLinkButton" Content="打开 B站参考视频"
+                            Tag="https://www.bilibili.com/video/BV1yraR6CEXy"
+                            Style="{DynamicResource PrimaryButton}" FontSize="11.5" Padding="14,8" />
+                    <Button x:Name="WikiLinkButton" Content="BoosterX 官方 Wiki"
+                            Tag="https://wiki.boosterx.org/zh-cn/"
+                            Style="{DynamicResource GhostButton}" FontSize="10.5" Margin="0,6,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                <Border Style="{DynamicResource Card}" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AmberSoftBrush}">
+                                <TextBlock Text="01" FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                           Foreground="{DynamicResource AmberBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="全屏优化（FSO）不要全局关" FontSize="15" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="BoosterX 的实测结论是：FSO 保留现代 flip model、快速 Alt+Tab 和叠加层兼容性，全局关闭并不会让所有游戏变成更快的独占全屏。只有某个游戏出现可复现的帧时间尖刺、HDR/VRR/捕获异常时，才针对单个游戏关闭。"
+                                   Style="{DynamicResource Caption}" FontSize="10.8" TextWrapping="Wrap" Margin="0,9,0,0"
+                                   LineHeight="17" />
+                        <Border Background="{DynamicResource GreenSoftBrush}" CornerRadius="7" Padding="9,6" Margin="0,9,0,0">
+                            <TextBlock Text="FapeX 做法：该项默认隐藏，需专家模式；并标注“实验性”。" FontSize="10"
+                                       Foreground="{DynamicResource GreenBrush}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource Card}" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}">
+                                <TextBlock Text="02" FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="HAGS 看硬件，不看玄学" FontSize="15" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="硬件加速 GPU 计划需要 WDDM 2.7+ 和支持的显卡。支持的机器上可能改善帧时间稳定性，但也可能带来闪烁、黑屏或掉帧；不支持时开关本身不会生效。开启前后各跑几局同一场景，比较 1% low 和帧时间曲线。"
+                                   Style="{DynamicResource Caption}" FontSize="10.8" TextWrapping="Wrap" Margin="0,9,0,0"
+                                   LineHeight="17" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource Card}" Padding="18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource GreenSoftBrush}">
+                                <TextBlock Text="03" FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                           Foreground="{DynamicResource GreenBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="鼠标加速：关掉更线性，但不等于涨 FPS" FontSize="15" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="关闭“提高指针精确度”让桌面和非 Raw Input 应用的光标移动更一致；使用 Raw Input 的竞技游戏可能完全绕过这个设置。建议 Windows 指针保持 6/11，灵敏度在游戏内调。"
+                                   Style="{DynamicResource Caption}" FontSize="10.8" TextWrapping="Wrap" Margin="0,9,0,0"
+                                   LineHeight="17" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1">
+                <Border Style="{DynamicResource Card}" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource RedSoftBrush}">
+                                <TextBlock Text="04" FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                           Foreground="{DynamicResource RedBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="不要改小鼠标事件队列" FontSize="15" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="MouseDataQueueSize 默认是 100 个事件。改小不会降低输入延迟，反而会在高轮询率或 USB 供电不稳时造成丢事件、光标瞬移和卡顿。只有在确认发生缓冲区溢出后，才考虑增大。"
+                                   Style="{DynamicResource Caption}" FontSize="10.8" TextWrapping="Wrap" Margin="0,9,0,0"
+                                   LineHeight="17" />
+                        <Border Background="{DynamicResource RedSoftBrush}" CornerRadius="7" Padding="9,6" Margin="0,9,0,0">
+                            <TextBlock Text="FapeX 没有提供“改小队列”的开关，这是刻意为之。" FontSize="10"
+                                       Foreground="{DynamicResource RedBrush}" TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource Card}" Padding="18" Margin="0,0,0,14">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AmberSoftBrush}">
+                                <TextBlock Text="05" FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                           Foreground="{DynamicResource AmberBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="旧“神优化”要降级为按需" FontSize="15" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="SystemResponsiveness=10、NetworkThrottlingIndex 全关、Win32PrioritySeparation=0x1A 都属于“特定负载下才可能有用”的项目。BoosterX 已把其中多项标为旧项或建议保留默认。FapeX 把它们放进“进阶”，默认不勾选。"
+                                   Style="{DynamicResource Caption}" FontSize="10.8" TextWrapping="Wrap" Margin="0,9,0,0"
+                                   LineHeight="17" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource Card}" Padding="18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="28" Height="28" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}">
+                                <TextBlock Text="06" FontFamily="{DynamicResource MonoFont}" FontSize="11"
+                                           Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="安全边界与回滚" FontSize="15" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="9,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="FapeX 不关闭 Defender、防火墙、Windows 更新，不删除系统还原点，不批量卸载应用。每项修改前写入备份；工具箱可以单项撤销或全部恢复。建议在应用大方案前额外创建一次系统还原点。"
+                                   Style="{DynamicResource Caption}" FontSize="10.8" TextWrapping="Wrap" Margin="0,9,0,0"
+                                   LineHeight="17" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="参考：B站《BoosterX亲测优化指南》与 BoosterX 官方 Wiki。视频与 Wiki 内容可能随版本更新，具体以你的 Windows 版本和硬件实测为准。"
+                   Style="{DynamicResource Caption}" FontSize="9.8" TextWrapping="Wrap" Margin="2,16,0,0" />
+    </StackPanel>
+</ScrollViewer>

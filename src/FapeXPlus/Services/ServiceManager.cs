@@ -15,6 +15,11 @@ namespace FapeXPlus.Services
             return RegistryService.DescribeStart(GetStart(serviceName));
         }
 
+        public static string GetStartLabelForValue(int start)
+        {
+            return RegistryService.DescribeStart(start);
+        }
+
         public static bool IsRunning(string serviceName)
         {
             CommandResult result = CommandRunner.RunFile("sc.exe", "query \"" + serviceName + "\"", 15000);

@@ -118,9 +118,6 @@
                 <ControlTemplate TargetType="{x:Type Button}">
                     <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="10"
                             Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
-                        <Border.RenderTransform>
-                            <ScaleTransform x:Name="ButtonScale" ScaleX="1" ScaleY="1" />
-                        </Border.RenderTransform>
                         <Border.Effect>
                             <DropShadowEffect Color="#4F8CFF" BlurRadius="18" ShadowDepth="0" Opacity="0.34" />
                         </Border.Effect>
@@ -133,8 +130,11 @@
                             <Setter TargetName="Root" Property="Opacity" Value="0.9" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ButtonScale" Property="ScaleX" Value="0.975" />
-                            <Setter TargetName="ButtonScale" Property="ScaleY" Value="0.975" />
+                            <Setter TargetName="Root" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="0.975" ScaleY="0.975" />
+                                </Setter.Value>
+                            </Setter>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.45" />
@@ -162,9 +162,6 @@
                     <Border x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="9"
                             BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                             Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
-                        <Border.RenderTransform>
-                            <ScaleTransform x:Name="ButtonScale" ScaleX="1" ScaleY="1" />
-                        </Border.RenderTransform>
                         <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                     </Border>
@@ -174,8 +171,11 @@
                             <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="ButtonScale" Property="ScaleX" Value="0.978" />
-                            <Setter TargetName="ButtonScale" Property="ScaleY" Value="0.978" />
+                            <Setter TargetName="Root" Property="RenderTransform">
+                                <Setter.Value>
+                                    <ScaleTransform ScaleX="0.978" ScaleY="0.978" />
+                                </Setter.Value>
+                            </Setter>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Root" Property="Opacity" Value="0.42" />
@@ -427,7 +427,7 @@
                                 <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0" Focusable="False" />
                             </Track.DecreaseRepeatButton>
                             <Track.Thumb>
-                                <Thumb Style="{StaticResource ScrollThumb}" />
+                                <Thumb Style="{DynamicResource ScrollThumb}" />
                             </Track.Thumb>
                             <Track.IncreaseRepeatButton>
                                 <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0" Focusable="False" />

@@ -8,9 +8,16 @@ namespace FapeXPlus.Core
         public const string ProductName = "FapeX PLUS";
         public const string Version = "1.0.0";
 
+        private static readonly string ResolvedRoot;
+
+        static AppPaths()
+        {
+            ResolvedRoot = ResolveRoot();
+        }
+
         public static string Root
         {
-            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductName); }
+            get { return ResolvedRoot; }
         }
 
         public static string SettingsFile
@@ -46,6 +53,35 @@ namespace FapeXPlus.Core
         public static string CacheDirectory
         {
             get { return Path.Combine(Root, "Cache"); }
+        }
+
+        public static string ResolveRoot()
+        {
+            string appDir = AppDomain.CurrentDomain.BaseDirectory;
+            string[] candidates = new string[]
+            {
+                Path.Combine(appDir, "FapeXData"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductName),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ProductName),
+                Path.Combine(Path.GetTempPath(), ProductName)
+            };
+
+            foreach (string candidate in candidates)
+            {
+                try
+                {
+                    Directory.CreateDirectory(candidate);
+                    string probe = Path.Combine(candidate, ".write-test");
+                    File.WriteAllText(probe, "ok");
+                    File.Delete(probe);
+                    return candidate;
+                }
+                catch
+                {
+                }
+            }
+
+            return Path.Combine(Path.GetTempPath(), ProductName);
         }
 
         public static void EnsureCreated()

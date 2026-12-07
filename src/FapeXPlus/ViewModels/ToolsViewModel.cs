@@ -1,0 +1,326 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Windows.Input;
+using FapeXPlus.Core;
+using FapeXPlus.Models;
+using FapeXPlus.Services;
+
+namespace FapeXPlus.ViewModels
+{
+    public sealed class ToolsViewModel : ObservableObject
+    {
+        private ProcessItem _selectedProcess;
+        private bool _isBusy;
+        private string _statusText;
+        private string _contextMenuText;
+        private string _reportText;
+        private bool _contextMenuInstalled;
+
+        public ToolsViewModel()
+        {
+            Processes = new ObservableCollection<ProcessItem>();
+            DnsResults = new ObservableCollection<PingResult>();
+            RefreshProcessesCommand = new AsyncCommand(RefreshProcessesAsync);
+            SetPriorityCommand = new AsyncCommand(SetPriorityAsync);
+            CleanMemoryCommand = new AsyncCommand(CleanMemoryAsync);
+            PingCommand = new AsyncCommand(PingAsync);
+            RestorePointCommand = new AsyncCommand(RestorePointAsync);
+            ToggleContextMenuCommand = new AsyncCommand(ToggleContextMenuAsync);
+            ReportCommand = new AsyncCommand(ReportAsync);
+            BatteryReportCommand = new AsyncCommand(BatteryReportAsync);
+            RestoreAllCommand = new AsyncCommand(RestoreAllAsync);
+            OpenToolCommand = new RelayCommand(OpenTool);
+            OpenBackupFolderCommand = new RelayCommand(OpenBackupFolder);
+            StatusText = "所有工具都只在点击后执行。";
+            _contextMenuInstalled = App.Instance.Tools.IsContextMenuInstalled();
+            ContextMenuText = _contextMenuInstalled ? "已安装，可移除" : "未安装";
+            RefreshBackupText();
+        }
+
+        public ObservableCollection<ProcessItem> Processes { get; private set; }
+        public ObservableCollection<PingResult> DnsResults { get; private set; }
+
+        public ICommand RefreshProcessesCommand { get; private set; }
+        public ICommand SetPriorityCommand { get; private set; }
+        public ICommand CleanMemoryCommand { get; private set; }
+        public ICommand PingCommand { get; private set; }
+        public ICommand RestorePointCommand { get; private set; }
+        public ICommand ToggleContextMenuCommand { get; private set; }
+        public ICommand ReportCommand { get; private set; }
+        public ICommand BatteryReportCommand { get; private set; }
+        public ICommand RestoreAllCommand { get; private set; }
+        public ICommand OpenToolCommand { get; private set; }
+        public ICommand OpenBackupFolderCommand { get; private set; }
+
+        public ProcessItem SelectedProcess
+        {
+            get { return _selectedProcess; }
+            set { Set(ref _selectedProcess, value); }
+        }
+
+        public bool IsBusy
+        {
+            get { return _isBusy; }
+            set { Set(ref _isBusy, value); }
+        }
+
+        public string StatusText
+        {
+            get { return _statusText; }
+            set { Set(ref _statusText, value); }
+        }
+
+        public string ContextMenuText
+        {
+            get { return _contextMenuText; }
+            set { Set(ref _contextMenuText, value); }
+        }
+
+        public string ReportText
+        {
+            get { return _reportText; }
+            set { Set(ref _reportText, value); }
+        }
+
+        public string BackupCountText
+        {
+            get { return App.Instance.Engine.Backups.Count + " 项已备份"; }
+        }
+
+        public string BackupPath
+        {
+            get { return AppPaths.BackupDirectory; }
+        }
+
+        public async Task RefreshProcessesAsync()
+        {
+            IsBusy = true;
+            try
+            {
+                IList<ProcessItem> list = await Task.Run(() => App.Instance.Tools.LoadProcesses());
+                Processes.Clear();
+                foreach (ProcessItem item in list)
+                {
+                    Processes.Add(item);
+                }
+
+                StatusText = "已读取 " + Processes.Count + " 个进程（按内存排序）。";
+            }
+            catch (Exception ex)
+            {
+                StatusText = "读取进程失败：" + ex.Message;
+                AppLog.Error("读取进程失败", ex);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private async Task SetPriorityAsync(object parameter)
+        {
+            if (SelectedProcess == null)
+            {
+                App.Instance.ShowToast("请选择进程", "先在左侧列表选择一个进程。", ToastKind.Info);
+                return;
+            }
+
+            string mode = Convert.ToString(parameter);
+            ProcessPriorityClass priority = mode == "high" ? ProcessPriorityClass.High : ProcessPriorityClass.Normal;
+            string message;
+            bool ok = App.Instance.Tools.SetPriority(SelectedProcess.Id, priority, out message);
+            App.Instance.ShowToast(ok ? "优先级已调整" : "调整失败", message, ok ? ToastKind.Success : ToastKind.Error);
+            if (ok)
+            {
+                await RefreshProcessesAsync();
+            }
+        }
+
+        private async Task CleanMemoryAsync()
+        {
+            bool confirmed = await App.Instance.ConfirmAsync("整理内存工作集",
+                "会请求系统回收各进程的工作集，并尝试清空待机列表。\n\n" +
+                "这不会关闭程序，也不会删除文件；正在运行的大型程序可能需要一点时间重新载入数据。", "开始整理");
+            if (!confirmed) return;
+
+            IsBusy = true;
+            StatusText = "正在整理内存…";
+            try
+            {
+                MemoryCleanResult result = await App.Instance.Tools.CleanMemoryAsync();
+                StatusText = result.Message;
+                App.Instance.ShowToast("内存整理完成", result.Summary, ToastKind.Success);
+            }
+            catch (Exception ex)
+            {
+                StatusText = "内存整理失败：" + ex.Message;
+                App.Instance.ShowToast("内存整理失败", ex.Message, ToastKind.Error);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private async Task PingAsync()
+        {
+            IsBusy = true;
+            StatusText = "正在测试 DNS 延迟…";
+            try
+            {
+                IList<PingResult> results = await App.Instance.Tools.PingHostsAsync();
+                DnsResults.Clear();
+                foreach (PingResult result in results)
+                {
+                    DnsResults.Add(result);
+                }
+
+                StatusText = "延迟测试完成；结果只代表当前网络到该 DNS 的 ICMP 延迟。";
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private async Task RestorePointAsync()
+        {
+            IsBusy = true;
+            StatusText = "正在创建系统还原点…";
+            try
+            {
+                string message = await App.Instance.Tools.CreateRestorePointAsync();
+                StatusText = message;
+                App.Instance.ShowToast(message.StartsWith("系统还原点已创建") ? "还原点已创建" : "未能创建还原点",
+                    message, message.StartsWith("系统还原点已创建") ? ToastKind.Success : ToastKind.Warning);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private async Task ToggleContextMenuAsync()
+        {
+            IsBusy = true;
+            try
+            {
+                string message = _contextMenuInstalled
+                    ? App.Instance.Tools.RemoveContextMenus()
+                    : App.Instance.Tools.AddContextMenus();
+                _contextMenuInstalled = App.Instance.Tools.IsContextMenuInstalled();
+                ContextMenuText = _contextMenuInstalled ? "已安装，可移除" : "未安装";
+                StatusText = message;
+                App.Instance.ShowToast("右键菜单", message, ToastKind.Info);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private async Task ReportAsync()
+        {
+            IsBusy = true;
+            try
+            {
+                SystemSnapshot snapshot = App.Instance.ViewModel != null
+                    ? App.Instance.ViewModel.Snapshot
+                    : await App.Instance.SystemInfo.CaptureAsync(0);
+                string path = await Task.Run(() => App.Instance.Tools.GenerateSystemReport(snapshot));
+                if (string.IsNullOrEmpty(path))
+                {
+                    StatusText = "系统报告生成失败。";
+                    return;
+                }
+
+                ReportText = path;
+                StatusText = "系统报告已生成。";
+                App.Instance.Tools.OpenPath(path);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private async Task BatteryReportAsync()
+        {
+            IsBusy = true;
+            try
+            {
+                string path = await Task.Run(() => App.Instance.Tools.GenerateBatteryReport());
+                if (string.IsNullOrEmpty(path))
+                {
+                    StatusText = "电池报告生成失败，台式机可能没有电池。";
+                    App.Instance.ShowToast("未生成电池报告", "没有检测到电池，或 powercfg 不可用。", ToastKind.Warning);
+                    return;
+                }
+
+                ReportText = path;
+                StatusText = "电池报告已生成。";
+                App.Instance.Tools.OpenPath(path);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        private async Task RestoreAllAsync()
+        {
+            if (App.Instance.Engine.Backups.Count == 0)
+            {
+                App.Instance.ShowToast("没有备份", "当前没有通过 FapeX 应用的更改。", ToastKind.Info);
+                return;
+            }
+
+            bool confirmed = await App.Instance.ConfirmAsync("恢复全部优化",
+                "将按时间顺序恢复全部 " + App.Instance.Engine.Backups.Count + " 项备份，并删除备份记录。\n\n" +
+                "如果某项设置已被其他软件改动，这里也会覆盖回 FapeX 记录的状态。",
+                "恢复全部");
+            if (!confirmed) return;
+
+            App.Instance.Ui.BeginBusy("正在恢复全部更改", "读取备份…");
+            BatchResult result;
+            try
+            {
+                Progress<BatchProgress> progress = new Progress<BatchProgress>(delegate(BatchProgress p)
+                {
+                    double percent = p.Total <= 0 ? 0 : p.Index * 100.0 / p.Total;
+                    App.Instance.Ui.UpdateBusy("正在恢复：" + p.Message, percent);
+                });
+                result = await App.Instance.Engine.RestoreAllAsync(progress);
+            }
+            finally
+            {
+                App.Instance.Ui.EndBusy();
+            }
+
+            RefreshBackupText();
+            OnPropertyChanged("BackupCountText");
+            App.Instance.ShowToast(result.Failed == 0 ? "恢复完成" : "部分恢复失败",
+                string.Format("{0} 项恢复成功，{1} 项失败。", result.Succeeded, result.Failed),
+                result.Failed == 0 ? ToastKind.Success : ToastKind.Warning);
+            StatusText = "全部恢复完成。";
+        }
+
+        private void OpenTool(object parameter)
+        {
+            App.Instance.Tools.OpenWindowsTool(Convert.ToString(parameter));
+        }
+
+        private void OpenBackupFolder()
+        {
+            App.Instance.Tools.OpenPath(AppPaths.BackupDirectory);
+        }
+
+        private void RefreshBackupText()
+        {
+            OnPropertyChanged("BackupCountText");
+        }
+    }
+}
