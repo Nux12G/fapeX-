@@ -192,10 +192,16 @@ namespace FapeXPlus.ViewModels
             StatusText = "正在创建系统还原点…";
             try
             {
-                string message = await App.Instance.Tools.CreateRestorePointAsync();
+                string message = await App.Instance.Tools.CreateRestorePointInteractiveAsync(
+                    delegate(string title, string text, string okText)
+                    {
+                        return App.Instance.ConfirmAsync(title, text, okText);
+                    });
                 StatusText = message;
-                App.Instance.ShowToast(message.StartsWith("系统还原点已创建") ? "还原点已创建" : "未能创建还原点",
-                    message, message.StartsWith("系统还原点已创建") ? ToastKind.Success : ToastKind.Warning);
+                bool success = message.StartsWith("系统还原点已创建");
+                bool cancelled = message.StartsWith("已取消");
+                App.Instance.ShowToast(success ? "还原点已创建" : (cancelled ? "已取消" : "未能创建还原点"),
+                    message, success ? ToastKind.Success : (cancelled ? ToastKind.Info : ToastKind.Warning));
             }
             finally
             {
