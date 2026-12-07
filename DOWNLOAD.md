@@ -2,12 +2,22 @@
 
 ## 官方下载
 
-- **GitHub Releases**：<https://github.com/Nux12G/fapeX-/releases>
+- **最新 Release（v1.3.0）**：<https://github.com/Nux12G/fapeX-/releases/tag/v1.3.0>
+  - `FapeX_PLUS_v1.3.0.zip`：完整分享包，推荐下载
+  - `FapeX_PLUS_v1.3.0.exe`：单文件程序
+- **全部 Releases**：<https://github.com/Nux12G/fapeX-/releases>
 - **GitHub Actions 构建产物**：<https://github.com/Nux12G/fapeX-/actions/workflows/build.yml>
   - 需要登录 GitHub 才能下载 artifact。
 
-> Release 页面会放置正式构建的 `FapeX PLUS.exe` 和校验值。  
-> 如果暂时没有 Release，请在 Actions 中下载构建产物，或按下方说明从源码构建。
+### SHA-256
+
+```text
+FapeX_PLUS_v1.3.0.exe
+90933E330D85F449904E1CB6CF77AE3B7FF388E62BC318ADC11376419AFE38CD
+
+FapeX_PLUS_v1.3.0.zip
+BC275FB1865A503671454DD723A0450BF79A4E8B246CDAAF38D6D99F330822F9
+```
 
 ## 代码签名
 
