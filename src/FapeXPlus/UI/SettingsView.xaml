@@ -165,6 +165,12 @@
                             </StackPanel>
                         </StackPanel>
                         <TextBlock Text="{Binding BuildText}" Style="{DynamicResource Caption}" FontSize="9.5" Margin="0,10,0,0" />
+                        <TextBlock FontSize="10" Margin="0,5,0,0">
+                            <Run Text="创作者：抖音 " Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <Run Text="@Nux_" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                            <Run Text=" × " Foreground="{DynamicResource TextTertiaryBrush}" />
+                            <Run Text="@不会编程之人" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                        </TextBlock>
                         <TextBlock Text="面向 Windows 10/11 的可回滚性能调校工具。所有优化仅在本机执行，不上传数据。"
                                    Style="{DynamicResource Caption}" FontSize="9.5" TextWrapping="Wrap" Margin="0,6,0,0"
                                    LineHeight="15" />

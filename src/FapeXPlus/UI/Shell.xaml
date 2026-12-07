@@ -265,7 +265,10 @@
             </StackPanel>
             <TextBlock Text="让每一次点击都更快、更稳" FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}"
                        HorizontalAlignment="Center" Margin="0,8,0,0" />
-            <ProgressBar x:Name="SplashProgress" Width="220" Height="3" Margin="0,26,0,0" IsIndeterminate="True" />
+            <TextBlock Text="由抖音 @Nux_ 与 @不会编程之人 共同创作" FontSize="10.5"
+                       Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center"
+                       Margin="0,7,0,0" />
+            <ProgressBar x:Name="SplashProgress" Width="220" Height="3" Margin="0,22,0,0" IsIndeterminate="True" />
             <TextBlock x:Name="SplashText" Text="正在初始化调校引擎…" Style="{DynamicResource Caption}"
                        HorizontalAlignment="Center" Margin="0,12,0,0" />
         </StackPanel>
