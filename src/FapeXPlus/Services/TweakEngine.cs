@@ -100,6 +100,12 @@ namespace FapeXPlus.Services
 
                 foreach (ServiceChange service in tweak.Services)
                 {
+                    if (ServiceManager.GetStart(service.Name) < 0)
+                    {
+                        AppLog.Warn("服务不存在，跳过: " + service.Name);
+                        continue;
+                    }
+
                     ServiceManager.SetStart(service.Name, service.TargetStart);
                     if (service.StopService)
                     {
