@@ -52,22 +52,17 @@
                                        Foreground="#C9D8FF" Margin="6,0,0,0" />
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="让每一次点击，都更快、更稳" FontSize="27" FontWeight="Bold" Foreground="White"
-                               Margin="0,14,0,0" />
+                    <TextBlock FontSize="24" FontWeight="Bold" Foreground="White" TextWrapping="Wrap"
+                               MaxWidth="620" Margin="0,14,0,0" HorizontalAlignment="Left">
+                        <Run Text="抖音：" Foreground="White" />
+                        <Run Text="Nux_（无畏契约）" Foreground="{DynamicResource CyanBrush}" />
+                        <Run Text=" × " Foreground="#8194BE" />
+                        <Run Text="不会编程之人" Foreground="{DynamicResource CyanBrush}" />
+                    </TextBlock>
                     <TextBlock Text="每一项都可回滚，不碰安全核心，也不承诺夸张的“一键起飞”。"
                                Foreground="#C7D5F5" FontSize="12.5" TextWrapping="Wrap" MaxWidth="520"
-                               Margin="0,8,0,0" LineHeight="20" HorizontalAlignment="Left" />
-                    <StackPanel Orientation="Horizontal" Margin="0,11,0,0">
-                        <TextBlock Text="创作者" FontSize="9.5" Foreground="#8194BE" VerticalAlignment="Center" />
-                        <TextBlock Text="抖音 @Nux_" FontSize="10.5" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource CyanBrush}" Margin="7,0,0,0" VerticalAlignment="Center" />
-                        <TextBlock Text="×" FontSize="10" Foreground="#8194BE" Margin="7,0" VerticalAlignment="Center" />
-                        <TextBlock Text="@不会编程之人" FontSize="10.5" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource CyanBrush}" VerticalAlignment="Center" />
-                        <TextBlock Text="共同创作" FontSize="9.5" Foreground="#8194BE" Margin="7,0,0,0"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                               Margin="0,9,0,0" LineHeight="20" HorizontalAlignment="Left" />
+                    <StackPanel Orientation="Horizontal" Margin="0,17,0,0">
                         <Border Background="#18FFFFFF" CornerRadius="8" Padding="10,6" Margin="0,0,8,0">
                             <StackPanel>
                                 <TextBlock Text="CPU" FontSize="9" Foreground="#8FA6D8" />
