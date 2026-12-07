@@ -36,6 +36,15 @@
                         </StackPanel>
                     </StackPanel>
                     <Border Style="{DynamicResource Divider}" />
+                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="8" Padding="10,8" Margin="0,0,0,7">
+                        <StackPanel>
+                            <TextBlock Text="{Binding StartupAdviceText}" Style="{DynamicResource Caption}" FontSize="10"
+                                       TextWrapping="Wrap" />
+                            <Button Content="一键优化启动项" Style="{DynamicResource PrimaryButton}" FontSize="10.5"
+                                    Command="{Binding OptimizeStartupCommand}" HorizontalAlignment="Left"
+                                    Padding="11,6" Margin="0,7,0,0" />
+                        </StackPanel>
+                    </Border>
                     <ItemsControl ItemsSource="{Binding StartupItems}" ItemTemplate="{StaticResource StartupItemTemplate}" />
                 </StackPanel>
             </Border>

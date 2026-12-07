@@ -96,6 +96,66 @@ namespace FapeXPlus.Services
             return info;
         }
 
+        public string OpenControlPanel()
+        {
+            string[] candidates =
+            {
+                @"C:\Program Files\NVIDIA Corporation\Control Panel Client\nvcplui.exe",
+                @"C:\Program Files\NVIDIA Corporation\NVIDIA App\NVIDIA App.exe",
+                @"C:\Program Files\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe",
+                Path.Combine(Environment.SystemDirectory, "nvcplui.exe")
+            };
+
+            foreach (string path in candidates)
+            {
+                if (!File.Exists(path))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+                    return "已打开 NVIDIA 控制面板/NVIDIA App。";
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Warn("打开 NVIDIA 控制面板失败: " + ex.Message);
+                }
+            }
+
+            try
+            {
+                Process.Start(new ProcessStartInfo("https://www.nvidia.cn/software/nvidia-app/")
+                {
+                    UseShellExecute = true
+                });
+                return "未找到本机 NVIDIA 控制面板，已打开 NVIDIA App 下载页。安装后可再点“打开控制面板”。";
+            }
+            catch (Exception ex)
+            {
+                AppLog.Warn("打开 NVIDIA 下载页失败: " + ex.Message);
+                return "未找到 NVIDIA 控制面板，请安装 NVIDIA App 或显卡驱动。";
+            }
+        }
+
+        public string GetGuideText()
+        {
+            return
+                "NVIDIA 控制面板半自动设置清单\r\n\r\n" +
+                "1. 打开 NVIDIA 控制面板 → 管理 3D 设置 → 程序设置。\r\n" +
+                "2. 点“添加”，选择要优化的游戏 exe。\r\n" +
+                "3. 电源管理模式：最高性能优先（仅插电使用，笔记本会更热）。\r\n" +
+                "4. 低延迟模式：开/超高（只在 CPU 瓶颈明显时测试，可能影响帧率）。\r\n" +
+                "5. 垂直同步：关；配合 G-Sync/FreeSync/VRR 使用，并在游戏内限帧。\r\n" +
+                "6. 最大帧速率：刷新率减 3 左右（例如 165Hz 屏可设 162），或按游戏测试。\r\n" +
+                "7. 首选图形处理器：高性能 NVIDIA 处理器（双显卡笔记本）。\r\n" +
+                "8. 纹理过滤-质量：质量或高性能；着色器缓存：开，10GB。\r\n" +
+                "9. 应用后重启游戏，比较 1% low 和帧时间。\r\n\r\n" +
+                "注意：不要一次改太多项；NVIDIA App 可能覆盖旧控制面板设置。\r\n" +
+                "FapeX 不会自动修改这些驱动配置，只提供清单和快捷打开。";
+        }
+
         public Task<NvidiaApplyResult> ApplyAsync(string gameExePath)
         {
             return Task.Run(delegate

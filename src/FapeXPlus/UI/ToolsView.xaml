@@ -90,6 +90,12 @@
                             <Button Content="一键优化" Style="{DynamicResource PrimaryButton}" FontSize="10.5"
                                     Command="{Binding ApplyNvidiaCommand}" Padding="13,6" />
                         </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                            <Button Content="打开控制面板" Style="{DynamicResource GhostButton}" FontSize="10"
+                                    Command="{Binding OpenNvidiaPanelCommand}" Padding="9,5" Margin="0,0,6,0" />
+                            <Button Content="设置清单" Style="{DynamicResource GhostButton}" FontSize="10"
+                                    Command="{Binding ShowNvidiaGuideCommand}" Padding="9,5" />
+                        </StackPanel>
                         <TextBlock Text="会开启 HAGS、游戏模式、关闭 Game DVR；HAGS 需重启，异常可撤销。NVIDIA 控制面板中的低延迟/电源模式仍需手动设置。"
                                    Style="{DynamicResource Caption}" FontSize="9" TextWrapping="Wrap"
                                    Foreground="{DynamicResource AmberBrush}" Margin="0,7,0,0" LineHeight="14" />

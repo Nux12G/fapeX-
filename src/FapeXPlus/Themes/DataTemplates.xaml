@@ -211,6 +211,16 @@
                     </StackPanel>
                     <TextBlock Text="{Binding Command}" Style="{DynamicResource Caption}" FontSize="10"
                                TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Border Background="{Binding AdviceBrush}" CornerRadius="100" Padding="6,2">
+                            <TextBlock Text="{Binding AdviceLabel}" Foreground="{Binding AdviceTextBrush}"
+                                       FontSize="9" FontWeight="SemiBold" />
+                        </Border>
+                        <TextBlock Text="{Binding ImpactLabel}" Style="{DynamicResource Caption}" FontSize="8.5"
+                                   VerticalAlignment="Center" Margin="6,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding AdviceReason}" Style="{DynamicResource Caption}" FontSize="9"
+                               TextWrapping="Wrap" Margin="0,3,0,0" LineHeight="14" />
                 </StackPanel>
                 <ToggleButton Grid.Column="1" Style="{DynamicResource ToggleSwitch}"
                               IsChecked="{Binding IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

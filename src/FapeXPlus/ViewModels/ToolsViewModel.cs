@@ -50,6 +50,8 @@ namespace FapeXPlus.ViewModels
             DetectNvidiaCommand = new AsyncCommand(DetectNvidiaAsync);
             ChooseNvidiaGameCommand = new RelayCommand(ChooseNvidiaGame);
             ApplyNvidiaCommand = new AsyncCommand(ApplyNvidiaAsync);
+            OpenNvidiaPanelCommand = new RelayCommand(OpenNvidiaPanel);
+            ShowNvidiaGuideCommand = new RelayCommand(ShowNvidiaGuide);
             _nvidiaStatus = "点击“检测 NVIDIA”读取显卡和 HAGS 状态。";
             _nvidiaGameLabel = "未选择游戏 exe（可选）";
             StatusText = "所有工具都只在点击后执行。";
@@ -86,6 +88,8 @@ namespace FapeXPlus.ViewModels
         public ICommand DetectNvidiaCommand { get; private set; }
         public ICommand ChooseNvidiaGameCommand { get; private set; }
         public ICommand ApplyNvidiaCommand { get; private set; }
+        public ICommand OpenNvidiaPanelCommand { get; private set; }
+        public ICommand ShowNvidiaGuideCommand { get; private set; }
 
         public ProcessItem SelectedProcess
         {
@@ -539,6 +543,21 @@ namespace FapeXPlus.ViewModels
             {
                 _nvidiaGamePath = dialog.FileName;
                 NvidiaGameLabel = "已选择：" + System.IO.Path.GetFileName(dialog.FileName);
+            }
+        }
+
+        private void OpenNvidiaPanel()
+        {
+            string message = App.Instance.Nvidia.OpenControlPanel();
+            App.Instance.ShowToast("NVIDIA 控制面板", message, ToastKind.Info);
+        }
+
+        private void ShowNvidiaGuide()
+        {
+            MainWindow window = App.Instance.MainWindow as MainWindow;
+            if (window != null)
+            {
+                window.ShowNvidiaGuide();
             }
         }
 

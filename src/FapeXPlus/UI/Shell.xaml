@@ -259,6 +259,45 @@
         </Border>
     </Grid>
 
+    <!-- ============ NVIDIA guide ============ -->
+    <Grid x:Name="NvidiaGuideLayer" Background="{DynamicResource DialogOverlayBrush}" Visibility="Collapsed">
+        <Border Width="570" Padding="22" CornerRadius="18" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <Grid>
+                    <StackPanel>
+                        <TextBlock Text="NVIDIA 控制面板向导" FontSize="19" FontWeight="Bold" />
+                        <TextBlock Text="半自动：打开面板后按清单设置，不自动改驱动配置"
+                                   Style="{DynamicResource Caption}" FontSize="10" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Button x:Name="NvidiaGuideCloseButton" Content="×" FontFamily="Segoe UI" FontSize="16"
+                            Style="{DynamicResource WindowButton}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                </Grid>
+
+                <Border Background="{DynamicResource Surface2Brush}" CornerRadius="10" Padding="13" Margin="0,14,0,0">
+                    <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="NvidiaGuideText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap" LineHeight="19" />
+                    </ScrollViewer>
+                </Border>
+
+                <TextBlock Text="NVIDIA App 可能覆盖旧控制面板设置；只改一项后先测试，不要一次全开。"
+                           Style="{DynamicResource Caption}" FontSize="9.5" TextWrapping="Wrap"
+                           Foreground="{DynamicResource AmberBrush}" Margin="0,10,0,0" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <Button x:Name="NvidiaPanelButton" Content="打开控制面板" Style="{DynamicResource SecondaryButton}"
+                            FontSize="11" Padding="13,7" Margin="0,0,7,0" />
+                    <Button x:Name="NvidiaCopyButton" Content="复制清单" Style="{DynamicResource SecondaryButton}"
+                            FontSize="11" Padding="13,7" Margin="0,0,7,0" />
+                    <Button x:Name="NvidiaGuideFooterClose" Content="关闭" Style="{DynamicResource PrimaryButton}"
+                            FontSize="11" Padding="18,7" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+
     <!-- ============ Toasts ============ -->
     <ItemsControl x:Name="ToastList" Width="370" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                   Margin="0,0,22,20" IsHitTestVisible="False">

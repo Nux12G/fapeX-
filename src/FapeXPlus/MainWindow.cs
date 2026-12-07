@@ -37,6 +37,8 @@ namespace FapeXPlus
         private Button _dialogCancel;
         private Grid _rewardLayer;
         private Image _rewardImage;
+        private Grid _nvidiaGuideLayer;
+        private TextBlock _nvidiaGuideText;
         private ItemsControl _toastList;
         private RotateTransform _busyRotate;
         private TaskCompletionSource<bool> _dialogCompletion;
@@ -114,6 +116,8 @@ namespace FapeXPlus
             _dialogCancel = (Button)_shell.FindName("DialogCancel");
             _rewardLayer = (Grid)_shell.FindName("RewardLayer");
             _rewardImage = (Image)_shell.FindName("RewardImage");
+            _nvidiaGuideLayer = (Grid)_shell.FindName("NvidiaGuideLayer");
+            _nvidiaGuideText = (TextBlock)_shell.FindName("NvidiaGuideText");
             _toastList = (ItemsControl)_shell.FindName("ToastList");
             _busyRotate = _shell.FindName("BusyRotate") as RotateTransform;
 
@@ -225,6 +229,48 @@ namespace FapeXPlus
                 };
             }
 
+            Button nvidiaClose = (Button)_shell.FindName("NvidiaGuideCloseButton");
+            Button nvidiaFooterClose = (Button)_shell.FindName("NvidiaGuideFooterClose");
+            Button nvidiaPanel = (Button)_shell.FindName("NvidiaPanelButton");
+            Button nvidiaCopy = (Button)_shell.FindName("NvidiaCopyButton");
+            if (nvidiaClose != null) nvidiaClose.Click += delegate { HideNvidiaGuide(); };
+            if (nvidiaFooterClose != null) nvidiaFooterClose.Click += delegate { HideNvidiaGuide(); };
+            if (nvidiaPanel != null)
+            {
+                nvidiaPanel.Click += delegate
+                {
+                    string message = App.Instance.Nvidia.OpenControlPanel();
+                    App.Instance.ShowToast("NVIDIA 控制面板", message, ToastKind.Info);
+                };
+            }
+
+            if (nvidiaCopy != null)
+            {
+                nvidiaCopy.Click += delegate
+                {
+                    try
+                    {
+                        Clipboard.SetText(App.Instance.Nvidia.GetGuideText());
+                        App.Instance.ShowToast("已复制", "NVIDIA 设置清单已复制到剪贴板。", ToastKind.Success);
+                    }
+                    catch
+                    {
+                        App.Instance.ShowToast("复制失败", "请手动选择清单文字复制。", ToastKind.Warning);
+                    }
+                };
+            }
+
+            if (_nvidiaGuideLayer != null)
+            {
+                _nvidiaGuideLayer.MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e)
+                {
+                    if (e.OriginalSource == _nvidiaGuideLayer)
+                    {
+                        HideNvidiaGuide();
+                    }
+                };
+            }
+
             App.Instance.Ui.ConfirmRequested += ShowConfirmAsync;
             App.Instance.Ui.BusyChanged += OnBusyChanged;
             App.Instance.SettingsService.Changed += delegate { ApplyAnimationLevel(); };
@@ -258,6 +304,34 @@ namespace FapeXPlus
             }
 
             _rewardLayer.Visibility = Visibility.Collapsed;
+        }
+
+        public void ShowNvidiaGuide()
+        {
+            if (_nvidiaGuideLayer == null)
+            {
+                return;
+            }
+
+            if (_nvidiaGuideText != null)
+            {
+                _nvidiaGuideText.Text = App.Instance.Nvidia.GetGuideText();
+            }
+
+            _nvidiaGuideLayer.Visibility = Visibility.Visible;
+            _nvidiaGuideLayer.Opacity = 0;
+            _nvidiaGuideLayer.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(160)));
+        }
+
+        private void HideNvidiaGuide()
+        {
+            if (_nvidiaGuideLayer == null || _nvidiaGuideLayer.Visibility != Visibility.Visible)
+            {
+                return;
+            }
+
+            _nvidiaGuideLayer.Visibility = Visibility.Collapsed;
         }
 
         private void OnTitleBarMouseDown(object sender, MouseButtonEventArgs e)
@@ -735,7 +809,12 @@ namespace FapeXPlus
 
         private void OnPreviewKeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Escape && _rewardLayer != null && _rewardLayer.Visibility == Visibility.Visible)
+            if (e.Key == Key.Escape && _nvidiaGuideLayer != null && _nvidiaGuideLayer.Visibility == Visibility.Visible)
+            {
+                HideNvidiaGuide();
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Escape && _rewardLayer != null && _rewardLayer.Visibility == Visibility.Visible)
             {
                 HideReward();
                 e.Handled = true;
