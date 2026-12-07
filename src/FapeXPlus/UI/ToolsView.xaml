@@ -66,6 +66,55 @@
             <StackPanel Grid.Column="1">
                 <Border Style="{DynamicResource Card}" Padding="16" Margin="0,0,0,14">
                     <StackPanel>
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="游戏内存守护" Style="{DynamicResource H3}" FontSize="15" />
+                                <TextBlock Text="只监控你指定的游戏，默认只提醒" Style="{DynamicResource Caption}"
+                                           FontSize="10" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ToggleButton Style="{DynamicResource ToggleSwitch}" HorizontalAlignment="Right"
+                                          VerticalAlignment="Center"
+                                          IsChecked="{Binding GameGuardEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <Border Background="{DynamicResource Surface2Brush}" CornerRadius="8" Padding="10,8" Margin="0,10,0,7">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="守护目标" Style="{DynamicResource Caption}" FontSize="9" />
+                                    <TextBlock Text="{Binding GuardGameText}" FontSize="11.5" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="用选中进程设为游戏" Style="{DynamicResource SecondaryButton}" FontSize="10.5"
+                                    Command="{Binding SetGuardGameCommand}" Padding="10,6" Margin="0,0,7,0" />
+                            <Button Content="清除" Style="{DynamicResource GhostButton}" FontSize="10"
+                                    Command="{Binding ClearGuardGameCommand}" Padding="9,6" />
+                        </StackPanel>
+
+                        <Grid Margin="0,9,0,0">
+                            <StackPanel>
+                                <TextBlock Text="高压力时自动整理后台" FontSize="11" FontWeight="SemiBold" />
+                                <TextBlock Text="默认关闭；只回收后台工作集，不碰游戏/反作弊"
+                                           Style="{DynamicResource Caption}" FontSize="9" Margin="0,2,0,0" />
+                            </StackPanel>
+                            <ToggleButton Style="{DynamicResource ToggleSwitch}" HorizontalAlignment="Right"
+                                          VerticalAlignment="Center" IsEnabled="{Binding GameGuardEnabled}"
+                                          IsChecked="{Binding GameGuardAutoTrim, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding GuardStatusText}" Style="{DynamicResource Caption}" FontSize="9.5"
+                                   TextWrapping="Wrap" Margin="0,8,0,0" />
+                        <TextBlock Text="仅在游戏运行时监控；自动整理有 120 秒冷却。严格反作弊平台建议只开提醒，并在进游戏前关闭 FapeX。"
+                                   Style="{DynamicResource Caption}" FontSize="9" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource AmberBrush}" Margin="0,5,0,0" LineHeight="14" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource Card}" Padding="16" Margin="0,0,0,14">
+                    <StackPanel>
                         <TextBlock Text="内存与还原" Style="{DynamicResource H3}" FontSize="15" />
                         <TextBlock Text="内存整理会请求系统回收工作集，不关闭程序" Style="{DynamicResource Caption}"
                                    FontSize="10" Margin="0,2,0,10" />

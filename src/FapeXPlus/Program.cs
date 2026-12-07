@@ -46,6 +46,7 @@ namespace FapeXPlus
         public ToolService Tools { get; private set; }
         public StartupService StartupManager { get; private set; }
         public ServiceCatalog Services { get; private set; }
+        public GameMemoryGuard GameGuard { get; private set; }
         public MainViewModel ViewModel { get; set; }
 
         public App()
@@ -107,6 +108,12 @@ namespace FapeXPlus
                 Tools = new ToolService();
                 StartupManager = new StartupService();
                 Services = new ServiceCatalog();
+                GameGuard = new GameMemoryGuard(SettingsService.Settings);
+                if (SettingsService.Settings.GameGuardEnabled && !string.IsNullOrWhiteSpace(SettingsService.Settings.GameGuardProcess))
+                {
+                    GameGuard.Start();
+                }
+
                 ViewModel = new MainViewModel();
 
                 AppLog.Info("FapeX PLUS 启动");
@@ -128,6 +135,11 @@ namespace FapeXPlus
         {
             try
             {
+                if (GameGuard != null)
+                {
+                    GameGuard.Dispose();
+                }
+
                 if (SettingsService != null)
                 {
                     SettingsService.Save();

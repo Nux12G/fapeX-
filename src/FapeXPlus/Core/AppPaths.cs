@@ -7,7 +7,7 @@ namespace FapeXPlus.Core
     public static class AppPaths
     {
         public const string ProductName = "FapeX PLUS";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         private static readonly string ResolvedRoot;
 

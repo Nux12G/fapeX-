@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 using FapeXPlus.Core;
 using FapeXPlus.Models;
@@ -18,6 +19,10 @@ namespace FapeXPlus.ViewModels
         private string _contextMenuText;
         private string _reportText;
         private bool _contextMenuInstalled;
+        private bool _gameGuardEnabled;
+        private bool _gameGuardAutoTrim;
+        private string _guardStatusText;
+        private string _guardGameText;
 
         public ToolsViewModel()
         {
@@ -34,9 +39,19 @@ namespace FapeXPlus.ViewModels
             RestoreAllCommand = new AsyncCommand(RestoreAllAsync);
             OpenToolCommand = new RelayCommand(OpenTool);
             OpenBackupFolderCommand = new RelayCommand(OpenBackupFolder);
+            SetGuardGameCommand = new RelayCommand(SetGuardGame);
+            ClearGuardGameCommand = new RelayCommand(ClearGuardGame);
             StatusText = "所有工具都只在点击后执行。";
             _contextMenuInstalled = App.Instance.Tools.IsContextMenuInstalled();
             ContextMenuText = _contextMenuInstalled ? "已安装，可移除" : "未安装";
+            _gameGuardEnabled = App.Instance.SettingsService.Settings.GameGuardEnabled;
+            _gameGuardAutoTrim = App.Instance.SettingsService.Settings.GameGuardAutoTrim;
+            _guardGameText = string.IsNullOrWhiteSpace(App.Instance.SettingsService.Settings.GameGuardProcess)
+                ? "未选择守护游戏"
+                : "守护游戏：" + App.Instance.SettingsService.Settings.GameGuardProcess;
+            _guardStatusText = App.Instance.GameGuard.Status.StatusText;
+            App.Instance.GameGuard.StatusChanged += OnGuardStatusChanged;
+            App.Instance.GameGuard.Notice += OnGuardNotice;
             RefreshBackupText();
         }
 
@@ -54,6 +69,8 @@ namespace FapeXPlus.ViewModels
         public ICommand RestoreAllCommand { get; private set; }
         public ICommand OpenToolCommand { get; private set; }
         public ICommand OpenBackupFolderCommand { get; private set; }
+        public ICommand SetGuardGameCommand { get; private set; }
+        public ICommand ClearGuardGameCommand { get; private set; }
 
         public ProcessItem SelectedProcess
         {
@@ -77,6 +94,69 @@ namespace FapeXPlus.ViewModels
         {
             get { return _contextMenuText; }
             set { Set(ref _contextMenuText, value); }
+        }
+
+        public bool GameGuardEnabled
+        {
+            get { return _gameGuardEnabled; }
+            set
+            {
+                if (_gameGuardEnabled == value)
+                {
+                    return;
+                }
+
+                if (value && string.IsNullOrWhiteSpace(App.Instance.SettingsService.Settings.GameGuardProcess))
+                {
+                    App.Instance.ShowToast("还没有选择游戏", "先在左侧选中游戏进程，再点“用选中进程设为游戏”。", ToastKind.Info);
+                    OnPropertyChanged("GameGuardEnabled");
+                    return;
+                }
+
+                _gameGuardEnabled = value;
+                App.Instance.SettingsService.Settings.GameGuardEnabled = value;
+                App.Instance.SettingsService.Save();
+                if (value)
+                {
+                    App.Instance.GameGuard.Start();
+                }
+                else
+                {
+                    App.Instance.GameGuard.Stop();
+                }
+
+                OnPropertyChanged("GameGuardEnabled");
+            }
+        }
+
+        public bool GameGuardAutoTrim
+        {
+            get { return _gameGuardAutoTrim; }
+            set
+            {
+                if (_gameGuardAutoTrim == value)
+                {
+                    return;
+                }
+
+                _gameGuardAutoTrim = value;
+                App.Instance.SettingsService.Settings.GameGuardAutoTrim = value;
+                App.Instance.SettingsService.Save();
+                App.Instance.GameGuard.SetAutoTrim(value);
+                OnPropertyChanged("GameGuardAutoTrim");
+            }
+        }
+
+        public string GuardStatusText
+        {
+            get { return _guardStatusText; }
+            private set { Set(ref _guardStatusText, value); }
+        }
+
+        public string GuardGameText
+        {
+            get { return _guardGameText; }
+            private set { Set(ref _guardGameText, value); }
         }
 
         public string ReportText
@@ -324,6 +404,55 @@ namespace FapeXPlus.ViewModels
                 string.Format("{0} 项恢复成功，{1} 项失败。", result.Succeeded, result.Failed),
                 result.Failed == 0 ? ToastKind.Success : ToastKind.Warning);
             StatusText = "全部恢复完成。";
+        }
+
+        private void SetGuardGame()
+        {
+            if (SelectedProcess == null)
+            {
+                App.Instance.ShowToast("请选择游戏进程", "先在上面的进程列表选中游戏，再点这个按钮。", ToastKind.Info);
+                return;
+            }
+
+            App.Instance.GameGuard.SetGame(SelectedProcess.Name);
+            GuardGameText = "守护游戏：" + SelectedProcess.Name;
+            App.Instance.ShowToast("已选择守护游戏",
+                SelectedProcess.Name + "。打开“游戏内存守护”开关后才会开始监控。", ToastKind.Info);
+        }
+
+        private void ClearGuardGame()
+        {
+            App.Instance.GameGuard.SetGame("");
+            GuardGameText = "未选择守护游戏";
+            if (_gameGuardEnabled)
+            {
+                GameGuardEnabled = false;
+            }
+        }
+
+        private void OnGuardStatusChanged(GameGuardStatus status)
+        {
+            if (status == null)
+            {
+                return;
+            }
+
+            if (!Application.Current.Dispatcher.CheckAccess())
+            {
+                Application.Current.Dispatcher.BeginInvoke(new Action(delegate { OnGuardStatusChanged(status); }));
+                return;
+            }
+
+            GuardStatusText = status.StatusText;
+            if (!string.IsNullOrWhiteSpace(status.GameName))
+            {
+                GuardGameText = "守护游戏：" + status.GameName;
+            }
+        }
+
+        private void OnGuardNotice(string message)
+        {
+            App.Instance.ShowToast("游戏内存守护", message, ToastKind.Warning);
         }
 
         private void OpenTool(object parameter)

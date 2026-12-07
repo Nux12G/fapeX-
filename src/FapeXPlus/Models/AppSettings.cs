@@ -20,6 +20,9 @@ namespace FapeXPlus.Models
         public bool Maximized { get; set; }
         public string LastPage { get; set; }
         public string LastBackupTime { get; set; }
+        public bool GameGuardEnabled { get; set; }
+        public bool GameGuardAutoTrim { get; set; }
+        public string GameGuardProcess { get; set; }
 
         public AppSettings()
         {
@@ -38,6 +41,9 @@ namespace FapeXPlus.Models
             Maximized = false;
             LastPage = "Dashboard";
             LastBackupTime = "";
+            GameGuardEnabled = false;
+            GameGuardAutoTrim = false;
+            GameGuardProcess = "";
         }
     }
 
