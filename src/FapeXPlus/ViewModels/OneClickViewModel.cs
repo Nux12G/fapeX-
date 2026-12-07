@@ -138,8 +138,21 @@ namespace FapeXPlus.ViewModels
                 .Where(x => x.Risk != TweakRisk.Experimental || App.Instance.SettingsService.Settings.ExpertMode)
                 .ToList();
 
+            List<Tweak> risky = tweaks
+                .Where(x => x.Risk != TweakRisk.Safe && x.HasConsequence)
+                .ToList();
+            string riskText = "";
+            if (risky.Count > 0)
+            {
+                string names = string.Join("、", risky.Take(5).Select(x => x.Name).ToArray());
+                if (risky.Count > 5) names += " 等";
+                riskText = "\n\n其中有 " + risky.Count + " 项带明确副作用：" + names +
+                           "。请先查看对应页面的“可能后果”。";
+            }
+
             bool confirmed = await App.Instance.ConfirmAsync("应用「" + profile.Name + "」",
-                "将应用 " + tweaks.Count + " 项优化。\n\n" + profile.Description + "\n\n每项都会先备份原始状态；如果系统出现异常，可在工具箱中一键恢复。",
+                "将应用 " + tweaks.Count + " 项优化。\n\n" + profile.Description + riskText +
+                "\n\n每项都会先备份原始状态；如果系统出现异常，可在工具箱中一键恢复。",
                 "开始优化");
             if (!confirmed)
             {

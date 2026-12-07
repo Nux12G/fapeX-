@@ -22,6 +22,83 @@ namespace FapeXPlus.Services
             BuildNetwork();
             BuildPrivacy();
             BuildPower();
+            ApplyConsequences();
+        }
+
+        /// <summary>
+        /// Every advanced/experimental option must explain its real downside.
+        /// The UI renders this text as "可能后果：…" and the confirmation dialog
+        /// repeats it before the change is applied.
+        /// </summary>
+        private void ApplyConsequences()
+        {
+            Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                // System
+                { "sys.priority-separation", "CPU 满载时后台程序可能变慢；不保证提升 FPS，录屏/反作弊等对调度敏感的程序可能受影响。" },
+                { "sys.foreground-focus", "弹窗和后台程序可能更积极地抢焦点，可能打断全屏游戏或输入。" },
+                { "sys.visual-effects", "Windows 窗口动画和淡入淡出会消失，观感变差；FapeX 自身动画不受影响。" },
+                { "sys.transparency", "开始菜单/任务栏的透明和亚克力效果关闭，桌面观感变化。" },
+                { "sys.background-apps", "邮件、日历、聊天等 UWP 应用可能无法及时后台同步或接收消息。" },
+                { "sys.search-indexing", "开始菜单文件搜索变慢或结果不全；Outlook 等依赖索引的搜索也可能受影响。" },
+                { "sys.sysmain", "机械硬盘的开机和常用程序启动可能变慢；SSD 上影响通常较小。" },
+                { "sys.ntfs-last-access", "依赖文件访问时间的备份/同步工具可能变慢，或产生重复备份。" },
+                { "sys.8dot3", "极老的安装程序或 16 位软件可能无法安装/运行。" },
+                { "sys.notifications", "所有系统通知都会关闭，包括安全提醒、聊天消息和更新提示。" },
+                { "sys.edge-preload", "Edge 首次启动会慢一点；不影响正常浏览。" },
+
+                // Gaming / graphics
+                { "game.bar", "Win+G 面板、截图和录屏入口可能不可用，需要改用其他工具。" },
+                { "game.hags", "部分显卡/驱动可能出现闪烁、黑屏、掉帧或睡眠唤醒异常；需要重启，异常时立即撤销。" },
+                { "game.mmcss", "可能影响其他多媒体任务的线程调度；不保证 FPS 提升。" },
+                { "game.network-throttling", "音视频同步、远程桌面和网络稳定性可能变化，部分机器反而变差。" },
+                { "game.fso", "可能破坏 Alt+Tab、HDR、VRR、捕获和叠加层；需要重启，异常时立即撤销。" },
+                { "game.timer-resolution", "待机功耗和发热增加，笔记本续航下降；不保证帧率提升。" },
+                { "game.power-throttling", "功耗和温度明显上升；笔记本可能因过热降频，反而更卡。" },
+                { "game.dvr", "Xbox 后台录制和历史捕获不可用；需要录屏请使用 OBS 等工具。" },
+
+                // Mouse / input
+                { "mouse.acceleration", "桌面指针会变成线性移动；习惯加速的用户可能不适应，使用 Raw Input 的游戏可能不受影响。" },
+                { "mouse.sensitivity", "桌面指针速度会变化；建议在游戏内单独调整灵敏度。" },
+                { "mouse.hover-time", "悬停提示出现更快，也可能更容易误触悬浮菜单。" },
+                { "mouse.snap", "对话框弹出时指针不再自动吸到默认按钮，需要手动移动。" },
+                { "mouse.raw-throttle", "后台高频热键或鼠标可视化可能变钝；仅 Windows 11 22H2+ 支持，前台游戏通常不受影响。" },
+
+                // Network
+                { "net.throttling", "可能影响音视频、远程桌面和网络稳定性；不保证降低延迟。" },
+                { "net.nagle", "小包数量和 CPU 开销增加，部分网络反而更差；需要重启网络。" },
+                { "net.autotuning", "极端网络环境下吞吐可能下降；异常时恢复为系统默认。" },
+                { "net.rss", "老网卡或驱动不支持时可能无效，甚至导致断流，需要回滚。" },
+                { "net.llmnr", "老式局域网设备发现、共享或打印机发现可能失败。" },
+                { "net.delivery-optimization", "Windows 更新下载可能变慢。" },
+
+                // Privacy
+                { "privacy.telemetry", "诊断数据减少，出问题时排障信息变少；部分企业设备管理功能可能依赖遥测。" },
+                { "privacy.activity-history", "时间线和跨设备恢复功能不可用。" },
+                { "privacy.web-search", "开始菜单不再显示网页/Bing 搜索结果。" },
+                { "privacy.cortana", "Cortana 和语音助手入口不可用。" },
+                { "privacy.location", "天气、地图等依赖定位的应用需要手动设置城市。" },
+                { "privacy.wer", "崩溃时不再生成 WER 报告，后续排障会更困难。" },
+
+                // Power
+                { "power.high-performance", "功耗、温度、风扇噪音上升，笔记本续航明显下降。" },
+                { "power.ultimate", "空闲功耗和温度明显上升，收益因平台而异，笔记本不建议长期使用。" },
+                { "power.usb-suspend", "USB 设备不再省电，待机功耗略增。" },
+                { "power.pcie-aspm", "SSD/显卡温度可能略升；出现睡眠唤醒异常时恢复。" },
+                { "power.core-parking", "空闲功耗和温度上升。" },
+                { "power.fast-startup", "开机可能慢几秒；休眠/快速启动相关功能会变化。" },
+                { "power.hibernate-off", "休眠和快速启动不可用；会释放 hiberfil.sys 占用的磁盘空间。" },
+                { "power.disk-timeout", "机械硬盘的启停策略变化；SSD 基本无影响。" }
+            };
+
+            foreach (Tweak tweak in _all)
+            {
+                string consequence;
+                if (map.TryGetValue(tweak.Id, out consequence))
+                {
+                    tweak.Consequence = consequence;
+                }
+            }
         }
 
         public IList<Tweak> All

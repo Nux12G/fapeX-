@@ -112,6 +112,11 @@ namespace FapeXPlus.Models
         public string Name { get; set; }
         public string Description { get; set; }
         public string Tip { get; set; }
+        /// <summary>
+        /// Concrete side effects shown next to advanced/experimental toggles.
+        /// Keep this short, specific and honest; do not use marketing language.
+        /// </summary>
+        public string Consequence { get; set; }
         public TweakRisk Risk { get; set; }
         public bool Recommended { get; set; }
         public bool Pro { get; set; }
@@ -147,6 +152,11 @@ namespace FapeXPlus.Models
         {
             Commands.Add(change);
             return this;
+        }
+
+        public bool HasConsequence
+        {
+            get { return !string.IsNullOrWhiteSpace(Consequence); }
         }
 
         public string RiskLabel

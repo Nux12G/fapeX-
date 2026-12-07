@@ -56,7 +56,7 @@
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xE946;" FontFamily="{DynamicResource IconFont}" FontSize="12"
                            Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" Margin="0,2,8,0" />
-                <TextBlock Text="开关会立即生效；每一项都会先保存原始快照。标注“进阶 / 实验性”的项目会多一次确认，实验性项目需在设置中开启专家模式。"
+                <TextBlock Text="开关会立即生效；每一项都会先保存原始快照。标注“进阶 / 实验性”的项目会多一次确认，实验性项目需在设置中开启专家模式；带“可能后果”的行请务必先读再开。"
                            Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap"
                            MaxWidth="920" LineHeight="18" />
             </StackPanel>

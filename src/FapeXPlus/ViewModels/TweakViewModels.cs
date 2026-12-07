@@ -59,6 +59,16 @@ namespace FapeXPlus.ViewModels
             get { return Tweak.Tip; }
         }
 
+        public string Consequence
+        {
+            get { return Tweak.Consequence; }
+        }
+
+        public bool HasConsequence
+        {
+            get { return Tweak.HasConsequence; }
+        }
+
         public string RiskLabel
         {
             get { return Tweak.RiskLabel; }
@@ -149,9 +159,15 @@ namespace FapeXPlus.ViewModels
                 if (enable && Tweak.Risk != TweakRisk.Safe &&
                     App.Instance.SettingsService.Settings.ConfirmBeforeApply)
                 {
+                    string details = Tweak.Name + "\n\n" + Tweak.Description + "\n\n" + Tweak.Tip;
+                    if (Tweak.HasConsequence)
+                    {
+                        details += "\n\n可能后果：" + Tweak.Consequence;
+                    }
+
                     bool confirmed = await App.Instance.ConfirmAsync(
                         Tweak.Risk == TweakRisk.Experimental ? "启用实验性项目？" : "启用进阶项目？",
-                        Tweak.Name + "\n\n" + Tweak.Tip,
+                        details,
                         "确认启用");
                     if (!confirmed)
                     {
