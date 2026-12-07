@@ -20,9 +20,11 @@
 
 <p align="center">
   <a href="https://github.com/Nux12G/fapeX-/releases">下载最新版</a> ·
+  <a href="DOWNLOAD.md">下载与签名说明</a> ·
   <a href="docs/功能清单.md">功能清单</a> ·
   <a href="docs/风险与后果.md">风险与后果</a> ·
   <a href="docs/Windows拦截与解除说明.md">Windows 拦截说明</a> ·
+  <a href="PRIVACY.md">隐私</a> ·
   <a href="https://github.com/Nux12G/fapeX-/issues">反馈问题</a>
 </p>
 
